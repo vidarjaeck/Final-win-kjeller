@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="nb">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Min Vinkjeller · Designstudio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e5e5e8;color:#202127;font:15px/1.45 "Segoe UI",Arial,sans-serif}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible{outline:3px solid #498ef9;outline-offset:2px}
+button:hover{opacity:.82}
+svg{display:block}
+.icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#studio,.row,.controls,.tabs,nav,nav button,.brand,.actions,.pair,.section,.search,.chips,.choice,.stat,.foot{display:flex;align-items:center;gap:12px}
+#studio{padding:14px 2.5%;background:#fff;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid #ccc}
+.studioTitle{font-weight:700;letter-spacing:-.4px}
+.studioTitle small{display:block;color:#656571;font-weight:400;letter-spacing:0}
+.tabs,.controls{gap:3px;background:#f1f1f4;border-radius:12px;padding:4px}
+#studio button,.choice{display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:7px 11px;border-radius:9px;font-size:13px;font-weight:600}
+#studio button[aria-pressed=true]{background:#24252c;color:white}
+.tabs b{font:italic 19px Georgia}
+.choice{background:white;border:1px solid #ccc}
+#studio .choice[aria-pressed=true]{background:#23614e}
+.controls .icon{width:17px}
+.foot{justify-content:center;flex-wrap:wrap;padding:12px 10px;color:#525360;font-size:13px;text-align:center}
+#stage{overflow:auto;padding:0 2.5% 28px}
+#preview{width:100%;max-width:1540px;margin:auto;container-type:inline-size;box-shadow:0 12px 35px #1e14211c;border-radius:18px;overflow:hidden}
+#preview[data-size=phone]{width:min(100%,390px)}
+#preview[data-size=tablet]{width:820px}
+#preview[data-size=desktop]{min-width:1180px}
+#app,dialog{--title:Georgia,"Times New Roman",serif;--round:16px;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Arial,sans-serif}
+#app{min-height:740px}
+.A{--bg:#151310;--surface:#211e19;--ink:#faefdb;--muted:#c6b99f;--accent:#e1bb78;--on:#261b0b;--line:#453c30;--round:3px;--sky:#c19b5b;--hill:#403328}
+.B{--bg:#f8f8f3;--surface:#fff;--ink:#23362c;--muted:#57665b;--accent:#385f4b;--on:white;--line:#d9e0d7;--round:20px;--sky:#d9e1cd;--hill:#47634e}
+.C{--bg:#0e1522;--surface:#192333;--ink:#f2f5fc;--muted:#acbcd2;--accent:#72e2c2;--on:#102c27;--line:#2b394d;--round:18px;--title:"Segoe UI",Arial,sans-serif;--sky:#b6a5f5;--hill:#293952}
+.D{--bg:#f8f5ef;--surface:#fffdfa;--ink:#372126;--muted:#75635f;--accent:#792f42;--on:white;--line:#e5dcd3;--sky:#edbe85;--hill:#704146}
+.light.A,.light.C{--bg:#f6f3ec;--surface:#fff;--ink:#31271b;--muted:#705e4a;--line:#ded4c4;--accent:#795322;--on:white}
+.light.C{--bg:#edf3f9;--ink:#162842;--accent:#036752;--muted:#4a617c;--line:#d5dfeb}
+.dark.B,.dark.D{--bg:#1e191b;--surface:#30262a;--ink:#f6eee5;--muted:#cdbab8;--line:#4d3d41;--accent:#efb0ad;--on:#421421}
+.dark.B{--bg:#14221c;--surface:#20312a;--line:#374d41;--ink:#f4f8ed;--muted:#bcc9bf;--accent:#a9d4bb;--on:#10291b}
+.brand{font:24px var(--title);white-space:nowrap;gap:9px}
+.brand .icon{width:30px;height:34px;color:var(--accent)}
+.C .brand{font-size:20px;font-weight:650}
+header,.section,.pair{display:flex;align-items:center;justify-content:space-between}
+header{gap:18px;padding:20px 4%;border-bottom:1px solid var(--line)}
+nav{gap:6px}
+nav button,.pill,.primary,.circle,.chip{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:var(--round);padding:10px 16px;font-weight:600;font-size:14px}
+nav button{color:var(--muted)}
+nav button[aria-current=true],.chip[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+.circle{border-radius:50%;border:1px solid var(--line);padding:0;width:44px;flex:none;background:var(--surface)}
+.primary{background:var(--accent);color:var(--on)}
+.pill,.chip{border:1px solid var(--line);color:var(--accent)}
+.avatar{background:var(--surface);border:1px solid var(--line);padding:9px 11px;border-radius:50%;font:18px var(--title)}
+main{max-width:1440px;margin:auto;padding:30px 4% 44px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.number{font-family:var(--title);font-weight:400;line-height:1.13;letter-spacing:-.03em}
+h1{font-size:clamp(34px,4cqw,58px)}
+h2{font-size:clamp(25px,2.35cqw,36px)}
+h3{font-size:22px}
+.C :is(h1,h2,h3,.number){font-weight:600}
+.C h1{font-size:32px}
+.C h2{font-size:23px}
+.C h3{font-size:18px}
+.sub,small{color:var(--muted);font-size:14px}
+.eyebrow{font:600 11px/1.4 "Segoe UI",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.hero{position:relative;isolation:isolate;overflow:hidden;border-radius:var(--round);padding:36px 4%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;min-height:285px;background:#491e2b;color:#fff7e8}
+.hero .eyebrow{color:#f5d4a2}
+.landscape{position:absolute;right:0;bottom:0;width:68%;height:100%;z-index:-2}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#491e2b 32%,transparent 78%)}
+.hero .primary{background:#fff7eb;color:#522536;margin-top:10px}
+.hero p{max-width:50%;font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--round);padding:20px;gap:16px;text-align:left}
+.stat .icon{color:var(--accent);height:24px;width:24px}
+.number{display:block;font-size:32px;font-variant-numeric:tabular-nums}
+.stat small{display:block;margin-top:4px}
+.section{margin:30px 0 16px}
+.link{display:flex;align-items:center;gap:6px;color:var(--accent);font-size:14px;font-weight:600;min-height:42px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{position:relative;overflow:hidden;display:flex;align-items:stretch;border:1px solid var(--line);background:var(--surface);border-radius:var(--round)}
+.open{display:flex;align-items:stretch;text-align:left;width:100%}
+.art{display:grid;place-items:center;background:radial-gradient(ellipse at 60% 38%,#ffffff63,transparent 72%),var(--tint);min-width:32%;position:relative;overflow:hidden}
+.bottle{height:185px;width:82px;filter:drop-shadow(6px 8px 5px #23180f3b);transition:transform .25s}
+.open:hover .bottle{transform:scale(1.04)}
+.info{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;padding:24px 15px;flex:1}
+.info h3{padding-right:16px}
+.info .sub{font-size:13px}
+.tag{display:inline-block;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--accent) 11%,transparent);color:var(--accent);padding:4px 9px;border-radius:20px;margin-top:6px}
+.heart{position:absolute;top:5px;right:5px;width:40px;height:40px;display:grid;place-items:center;color:var(--accent)}
+.heart[aria-pressed=true] svg{fill:currentColor}
+.search{background:var(--surface);border:1px solid var(--line);border-radius:var(--round);padding:12px 16px;margin:22px 0 14px}
+input{background:transparent;border:none;width:100%;min-width:0;font-size:16px}
+input::placeholder{color:var(--muted)}
+.chips{flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.chip{min-height:40px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--round);padding:24px}
+.panel p{margin:12px 0 20px}
+.A header{flex-wrap:wrap;justify-content:center;position:relative;padding:22px 4% 12px}
+.A .brand{justify-content:center;width:100%;font-size:32px;letter-spacing:.04em}
+.A .actions{position:absolute;right:4%;top:18px}
+.A nav button[aria-current=true]{background:none;box-shadow:inset 0 -1px var(--accent)}
+.A .hero{background:#211913;text-align:center;align-items:center;min-height:320px;border:1px solid var(--line)}
+.A .hero:before{background:linear-gradient(#140d08a8,#130c08c9)}
+.A .landscape{width:100%}
+.A .hero .primary{background:#dbb679;color:#271905}
+.A .stats{border-block:1px solid var(--line);gap:0}
+.A .stat{border:none;background:none;justify-content:center}
+.A .stat+.stat{border-left:1px solid var(--line)}
+.A .number{color:var(--accent)}
+.B .hero{background:color-mix(in srgb,var(--accent) 9%,var(--bg));color:var(--ink);min-height:260px}
+.B .hero .eyebrow{color:var(--accent)}
+.B .hero:before{display:none}
+.B .landscape{width:42%;height:90%;right:3%;border-radius:150px 150px 0 0}
+.B .hero .primary{background:var(--accent);color:var(--on);border-radius:50px}
+.B .stat{border:0;background:none;padding:8px}
+.B .open{flex-direction:column}
+.B .art{width:100%;height:205px}
+.B .heart{background:#fff;border-radius:50%;color:#335345;top:12px;right:12px}
+.B .info{padding:18px}
+.B .card{border:0}
+.analysis{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
+.chart{display:flex;align-items:center;gap:8%;margin-top:22px}
+.ring{width:140px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center}
+.ring div{width:76%;height:76%;background:var(--surface);border-radius:50%;display:grid;place-content:center;text-align:center}
+.legend{flex:1}
+.legend .pair{padding:7px 0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:9px}
+.C .hero{background:linear-gradient(130deg,#33365c,#25394e);min-height:240px}
+.C .hero:before{background:linear-gradient(90deg,#35375b 32%,transparent)}
+.C .hero .primary{background:#72e2c2;color:#102c27}
+.C .hero h1{font-size:28px;max-width:65%}
+.C .hero p{font-size:14px;max-width:70%}
+.C .hero .eyebrow{color:#8bf1d0}
+.C .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.C .art{min-width:20%}
+.C .bottle{height:125px}
+.C .info{padding:15px}
+dialog{width:min(440px,94vw);border:1px solid var(--line);border-radius:20px;padding:0;max-height:92dvh}
+dialog::backdrop{background:#0b0810a3;backdrop-filter:blur(5px)}
+dialog .circle{position:absolute;top:14px;right:14px;z-index:1}
+dialog .art{height:225px}
+dialog .bottle{height:215px}
+.detail{padding:26px;display:grid;gap:15px}
+.detail .pair{border-bottom:1px solid var(--line);padding-bottom:10px}
+.note{text-align:center;color:var(--muted);font-size:12px;padding:20px 0}
+@container (min-width:1020px){
+  #app:is(.B,.C){display:grid;grid-template-columns:215px 1fr}
+  :is(.B,.C) header{flex-direction:column;align-items:stretch;justify-content:start;gap:40px;padding:34px 14px;border-right:1px solid var(--line);border-bottom:none}
+  .B .brand{font-size:22px}
+  :is(.B,.C) nav{flex-direction:column;align-items:stretch}
+  :is(.B,.C) nav button{justify-content:flex-start}
+  :is(.B,.C) main{width:100%;min-width:0}
+  :is(.B,.C) .actions{justify-content:center}
+  :is(.B,.C) .stat{gap:9px;padding:15px 10px}
+}
+@container (max-width:1120px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat{padding:14px;gap:9px}
+  .number{font-size:26px}
+  .stat .icon{display:none}
+  nav button{padding:10px}
+  .brand{font-size:21px}
+}
+@container (max-width:940px){
+  header{flex-wrap:wrap}
+  nav{order:3;width:100%;justify-content:center}
+  .ring{width:100px}
+  .hero p{max-width:65%}
+}
+@container (max-width:680px){
+  #app{display:flex;flex-direction:column;min-height:0;height:min(850px,var(--available,82dvh));overflow:auto;overscroll-behavior:contain}
+  header,.A header{display:contents}
+  .brand,.A .brand{min-height:68px;flex:none;padding:16px 18px;font-size:22px;justify-content:flex-start}
+  .actions,.A .actions{position:relative;align-self:flex-end;right:16px;top:auto;margin:-56px 0 12px;height:44px;flex:none}
+  .avatar{display:none}
+  main{padding:6px 16px 18px;width:100%;margin:0}
+  nav{position:sticky;bottom:0;background:var(--surface);padding:5px 4px max(5px,env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:2;gap:0;margin-top:auto;flex:none}
+  nav button{flex-direction:column;gap:3px;flex:1;font-size:11px;padding:8px 1px}
+  nav button[data-go=add] .icon{background:var(--accent);color:var(--on);width:32px;height:32px;border-radius:50%;padding:5px;margin-top:-12px}
+  .hero,.A .hero,.B .hero,.C .hero{padding:22px 18px;min-height:215px;gap:9px}
+  .hero h1{font-size:31px}
+  .hero p,.C .hero p{font-size:14px;max-width:76%}
+  .D .hero:before{background:linear-gradient(90deg,#491e2b 22%,#491e2bc9 52%,transparent 95%)}
+  .D .hero p{max-width:59%}
+  .B .hero h1,.B .hero p{max-width:57%}
+  .B .landscape{width:38%;height:80%}
+  .hero .primary{margin-top:4px}
+  .stats{grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+  .A .stat:nth-child(3){border-left:none}
+  .stat,.B .stat{padding:11px 14px}
+  .stat small{font-size:12px}
+  .section{margin:20px 0 10px;gap:4px}
+  .grid,.C .grid,.analysis{grid-template-columns:1fr;gap:12px}
+  .B .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .B .info{padding:12px}
+  .B .info h3{padding:0;font-size:19px}
+  .B .art{height:162px}
+  .B .heart{top:4px;right:4px;width:34px;height:34px}
+  .bottle{height:150px}
+  .panel{padding:17px}
+  .chip{font-size:13px;padding:8px 12px}
+  .section .link{white-space:nowrap;font-size:13px}
+  .chart{margin-top:14px}
+}
+@media(max-width:1100px){#studio{justify-content:center;gap:8px}.studioTitle{display:none}}
+@media(max-width:680px){
+  #stage{padding:0}
+  #studio{padding:6px}
+  .tabs{width:100%}
+  #studio .tabs button{flex:1;flex-direction:column;gap:1px;font-size:11px;padding:4px 0}
+  #studio .controls button{font-size:12px;padding:6px}
+  #studio .choice{font-size:12px;padding:6px}
+  .foot{padding:6px;font-size:12px}
+  #preview{border-radius:0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="glass" viewBox="0 0 24 24"><path d="M6 2h12l1 7a7 7 0 0 1-14 0zM5 8q4-2 7 0t7 0M12 16v6m-5 0h10"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 10l9-8 9 8v11h-7v-7h-4v7H3z"/></symbol>
+<symbol id="cellar" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 12h18M12 3v18"/></symbol>
+<symbol id="add" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="ai" viewBox="0 0 24 24"><path d="M10 3Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 3ZM19 2v6m-3-3h6"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3 12C-2 4 8 0 12 7c4-7 14-3 9 5Z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<linearGradient id="shine"><stop stop-color="#000" stop-opacity=".7"/><stop offset=".14" stop-color="#fff" stop-opacity=".08"/><stop offset=".23" stop-color="#fff" stop-opacity=".32"/><stop offset=".32" stop-color="#fff" stop-opacity=".05"/><stop offset=".75" stop-color="#000" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></linearGradient>
+</defs></svg>
+<div id="studio">
+  <div class="studioTitle">Designstudio<small>Min Vinkjeller · Demo</small></div>
+  <div class="tabs" role="group" aria-label="Design"></div>
+  <div class="controls" role="group" aria-label="Skjermbredde"></div>
+  <button class="choice" id="choose"></button>
+</div>
+<div class="foot" id="caption" aria-live="polite"></div>
+<div id="stage"><div id="preview"><div id="app"></div></div></div>
+<dialog aria-label="Detaljer"></dialog>
+<script>
+const $=selector=>document.querySelector(selector);
+const app=$('#app'), preview=$('#preview'), modal=$('dialog');
+const icon=id=>`<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
+const styles={
+ A:['Private Cellar','Klassisk eleganse · gull og mørkt tre','dark'],
+ B:['Scandinavian','Nordisk ro · salvie og naturtoner','light'],
+ C:['Sommelier','Digital oversikt · midnattsblå og mint','dark'],
+ D:['Château','Moderne vingård · burgunder og elfenben','light']
+};
+const wines=[
+ ['Barolo Riserva','Casa Aurea',2016,'Piemonte','Italia','Rød',3,749,'B4','På topp','Lam','#dcc2aa','#692b2b','Nebbiolo'],
+ ['Chablis Premier Cru','Domaine Lune',2022,'Burgund','Frankrike','Hvit',4,389,'A2','Drikk nå','Fisk','#d0d9c9','#bda15d','Chardonnay'],
+ ['Rioja Reserva','Viña Solana',2018,'Rioja','Spania','Rød',2,329,'C3','Drikk snart','Biff','#e3c5b9','#292730','Tempranillo'],
+ ['Brut Réserve','Maison Ciel',2019,'Champagne','Frankrike','Musserende',5,529,'A1','Drikk nå','Fisk','#e4d7bb','#d0a959','Pinot Noir'],
+ ['Brunello','Villa Oliva',2020,'Toscana','Italia','Rød',6,579,'D1','Vent','Lam','#c9c5b8','#593c45','Sangiovese'],
+ ['Riesling','Hofgarten',2023,'Mosel','Tyskland','Hvit',4,239,'A4','Drikk snart','Fisk','#d0d8dc','#455d50','Riesling']
+].map(([name,producer,year,region,country,type,qty,price,slot,status,food,tint,foil,grape],id)=>({id,name,producer,year,region,country,type,qty,price,slot,status,food,tint,foil,grape}));
+const favorites=new Set([0,3]);
+const devices={auto:'Auto',phone:'Mobil',tablet:'Nettbrett',desktop:'Web'};
+const sections={home:'Hjem',cellar:'Kjeller',add:'Legg til',ai:'Sommelier',heart:'Favoritter'};
+let design='D',size='auto',page='home',filter='Alle',query='',meal='Lam',pick='',modes={};
+try{pick=localStorage.getItem('wineStudioChoice')||''}catch{console.warn('Lokalt designvalg er ikke tilgjengelig')}
+if(Object.hasOwn(styles,pick))design=pick;
+const money=n=>n.toLocaleString('nb-NO')+' kr';
+const sum=list=>list.reduce((total,w)=>total+w.qty,0);
+const ready=w=>w.status!=='Vent';
+const activeMode=()=>modes[design]||styles[design][2];
+const theme=()=>design+' '+activeMode();
+function fit(){
+ preview.style.setProperty('--available',Math.max(320,innerHeight-$('#stage').offsetTop-8)+'px');
+}
+window.addEventListener('resize',fit);
+function studio(){
+ $('.tabs').innerHTML=Object.entries(styles).map(([id,[label]])=>`<button data-design="${id}" aria-pressed="${design===id}"><b>${id}</b>${label}</button>`).join('');
+ $('.controls').innerHTML=Object.entries(devices).map(([id,label])=>`<button data-size="${id}" aria-pressed="${size===id}">${label}</button>`).join('');
+ $('#choose').innerHTML=pick===design?icon('check')+'Valgt '+design:'Velg '+design;
+ $('#choose').setAttribute('aria-pressed',String(pick===design));
+ $('#caption').innerText=styles[design][1]+(pick&&pick!==design?' · Ditt valg: '+pick:'')+(preview.offsetWidth>innerWidth?' · Rull sidelengs for hele visningen':'');
+ fit();
+}
+function scene(){
+ return `<svg class="landscape" viewBox="0 0 720 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="var(--sky)"/><stop offset="1" stop-color="#ffe6bc"/></linearGradient></defs>
+ <rect width="720" height="300" fill="url(#sky)"/><circle cx="457" cy="84" r="46" fill="#fff2c7"/>
+ <g fill="var(--hill)"><path opacity=".24" d="M0 150Q130 45 251 125T508 115T720 88V300H0Z"/>
+ <path opacity=".42" d="M0 105Q130 180 295 136T520 141T720 98V300H0Z"/>
+ <path opacity=".6" d="M0 225Q240 70 484 164T720 156V300H0Z"/>
+ <g transform="translate(370 126)"><path fill="#f7deb3" d="M0 4h85v31H0zm30-24h23v31H30z"/><path d="M-9 5 8-6h67L94 5zm35-24 15-13 16 13zM37 35V19a5 5 0 0 1 10 0v16zm-25-9V14h6v12zm50 0V14h6v12zM39-7v-7h5v7z"/></g>
+ ${[334,352,476,493,548,563,573].map((x,i)=>`<ellipse cx="${x}" cy="${139+i*2}" rx="5" ry="${i%2?24:34}"/>`).join('')}
+ <path d="M0 249Q221 133 420 157T720 277V300H0Z"/>
+ <path fill="var(--sky)" opacity=".5" d="M310 300Q435 189 720 144V300Z"/>
+ ${Array.from({length:25},(_,i)=>`<path d="M${360+i*14} 300Q${437+i*13} 208 ${680+i*4} ${151+i*4}" stroke="var(--hill)" stroke-width="6" fill="none"/>`).join('')}
+ ${Array.from({length:18},(_,i)=>`<path d="M${-280+i*42} 300Q${50+i*18} 205 ${341+i*4} 161" stroke="var(--sky)" stroke-opacity=".45" stroke-width="2" fill="none"/>`).join('')}
+ </g></svg>`;
+}
+function bottle(w){
+ const path='M33 10h14v48c0 24 18 20 18 46v98q0 7-6 7H21q-6 0-6-7v-98c0-26 18-22 18-46Z';
+ return `<div class="art" style="--tint:${w.tint}"><svg class="bottle" viewBox="0 0 80 224" aria-hidden="true">
+ <path d="${path}" fill="${w.type==='Hvit'?'#68702a':'#20261a'}"/>
+ <rect x="31" y="9" width="18" height="45" rx="2" fill="${w.foil}"/><rect x="30" y="13" width="20" height="6" rx="1" fill="${w.foil}"/>
+ <path d="M31 23h18M31 47h18" stroke="#e7c18e"/>
+ <rect x="15" y="107" width="50" height="66" fill="#fcf2d6"/><rect x="18" y="110" width="44" height="60" fill="none" stroke="${w.foil}" stroke-width=".7"/>
+ <g fill="${w.foil}" font-family="Georgia" text-anchor="middle"><text x="40" y="125" font-size="7">${w.year}</text><text x="40" y="146" font-size="20">${w.producer[0]}</text><text x="40" y="159" font-size="5.5">${w.region.toUpperCase()}</text></g>
+ <path d="${path}" fill="url(#shine)"/><path d="M20 196q20 5 40 0" stroke="#fff" opacity=".19" fill="none"/></svg></div>`;
+}
+function cards(list){
+ return list.length?`<div class="grid">${list.map(w=>`<article class="card">
+ <button class="open" data-wine="${w.id}">${bottle(w)}<div class="info"><span class="eyebrow">${w.year} · ${w.country}</span><h3>${w.name}</h3><span class="sub">${w.producer}</span>
+ <span class="sub">${w.qty} flasker · Hylle ${w.slot}</span><span class="tag">${w.status}</span></div></button>
+ <button class="heart" aria-label="Favoritt: ${w.name}" aria-pressed="${favorites.has(w.id)}" data-fav="${w.id}">${icon('heart')}</button></article>`).join('')}</div>`:'<p class="panel">Ingen viner her ennå.</p>';
+}
+function stats(){
+ return `<div class="stats">${[
+ [sum(wines),'Flasker','glass','Alle'],[sum(wines.filter(ready)),'Drikkeklare','check','Drikkeklare'],
+ [sum(wines.filter(w=>w.status==='Drikk snart')),'Drikk snart','sun','Drikk snart'],
+ [money(wines.reduce((s,w)=>s+w.price*w.qty,0)),'Innkjøpsverdi','cellar','Alle']
+ ].map(([n,label,i,f])=>`<button class="stat" data-filter="${f}">${icon(i)}<span><span class="number">${n}</span><small>${label}</small></span></button>`).join('')}</div>`;
+}
+function dashboard(){
+ const [tag,title,copy]={
+ A:['Fra din private samling','Kveldens utvalgte','Barolo Riserva 2016 · Piemonte, Italia'],
+ B:['Min samling','God kveld','Finn en vin som passer til middagen.'],
+ C:['Sommelierens valg','Barolo til lam','På topp nå · 3 flasker i B4'],
+ D:['Piemonte · Italia','God kveld','Til lam i kveld: Barolo Riserva 2016, fra hylle B4.']
+ }[design];
+ const hero=`<div class="hero">${scene()}<span class="eyebrow">${tag}</span><h1>${title}</h1><p>${copy}</p><button class="primary" ${design==='B'?'data-go="ai"':'data-wine="0"'}>${design==='B'?'Velg matrett':'Se anbefaling'}${icon('arrow')}</button></div>`;
+ const chart=`<div class="panel"><h2>Fordeling</h2><div class="chart"><div class="ring" style="background:conic-gradient(#75dbc1 0 45.833%,#b2a0ec 45.833% 79.167%,#efba79 79.167%)"><div><span class="number">${sum(wines)}</span><small>flasker</small></div></div><div class="legend">${['Rød','Hvit','Musserende'].map((t,i)=>`<button style="width:100%" class="pair" data-filter="${t}"><span><i class="dot" style="background:${['#75dbc1','#b2a0ec','#efba79'][i]}"></i>${t}</span><b>${sum(wines.filter(w=>w.type===t))}</b></button>`).join('')}</div></div></div>`;
+ return (design==='C'?`<h1>Din oversikt</h1>${stats()}<div class="analysis">${chart}${hero}</div>`:hero+stats())+
+ `<div class="section"><h2>${design==='A'?'Fra kjelleren':design==='C'?'Prioritert nå':'Drikkeklare nå'}</h2><button class="link" data-filter="Drikkeklare">Se alle ${icon('arrow')}</button></div>${cards(design==='C'?[wines[2],wines[5]]:wines.slice(0,3))}`;
+}
+function matches(){
+ return wines.filter(w=>(filter==='Alle'||filter===w.type||filter===w.status||(filter==='Drikkeklare'&&ready(w)))&&query.toLowerCase().trim().split(/\s+/).every(term=>[w.name,w.producer,w.year,w.region,w.country,w.slot,w.grape].join(' ').toLowerCase().includes(term)));
+}
+function content(){
+ if(page==='home')return dashboard();
+ if(page==='heart')return `<h1>Favoritter</h1><div class="section"><p class="sub">Dine utvalgte viner i denne demoen.</p></div>${cards(wines.filter(w=>favorites.has(w.id)))}`;
+ if(page==='ai')return `<div class="panel"><div class="eyebrow">Sommelier · eksempel</div><h1>Hva står på menyen?</h1><p>Velg en rett for å se et ferdig forslag fra demokjelleren.</p><div class="chips">${['Lam','Fisk','Biff'].map(f=>`<button class="chip" aria-pressed="${meal===f}" data-meal="${f}">${f}</button>`).join('')}</div><p>${{Lam:'Nebbiolo har tanniner som passer til fettet i lammet.',Fisk:'Frisk syre balanserer fisk med smørsaus.',Biff:'Moden Rioja passer til en grillet biff med stekeskorpe.'}[meal]}</p></div><div class="section"><h2>Fra din kjeller</h2></div>${cards(wines.filter(w=>w.food===meal&&ready(w)))}`;
+ return `<h1>Min kjeller</h1><label class="search">${icon('find')}<input type="search" aria-label="Søk i kjelleren" placeholder="Søk etter vin, årgang eller hylle"></label>
+ <div class="chips">${['Alle','Drikkeklare','Drikk snart','Rød','Hvit','Musserende'].map(f=>`<button class="chip" aria-pressed="${filter===f}" data-filter="${f}">${f}</button>`).join('')}</div><div id="results">${cards(matches())}</div>`;
+}
+function render(){
+ preview.dataset.size=size;
+ app.className=theme();
+ app.innerHTML=`<header><button class="brand" data-go="home">${icon('glass')}Min Vinkjeller</button>
+ <nav aria-label="Hovedmeny">${Object.entries(sections).map(([id,label])=>`<button data-go="${id}" aria-current="${page===id}">${icon(id)}${label}</button>`).join('')}</nav>
+ <div class="actions"><button class="circle" id="mode" aria-label="Bytt mellom lys og mørk visning">${icon(activeMode()==='dark'?'sun':'moon')}</button><span class="avatar">M</span></div></header>
+ <main>${content()}<div class="note">Designforslag ${design} · Fiktive viner · Ingen tilkobling til databasen</div></main>`;
+ if($('.search input'))$('.search input').value=query;
+ studio();
+}
+function show(w,scan=false){
+ modal.className=theme();
+ modal.innerHTML=`<button class="circle" aria-label="Lukk" data-close>${icon('close')}</button>${bottle(w)}<div class="detail"><span class="eyebrow">${scan?'Eksempel på skanneresultat':w.region+' · '+w.country}</span>
+ <h2>${w.name} ${w.year}</h2><p>${w.producer} · ${w.grape}</p>
+ ${[['Plassering','Hylle '+w.slot],['Antall',w.qty+' flasker'],['Pris per flaske',money(w.price)],['Drikkevindu',w.status],['Passer til',w.food]].map(([k,v])=>`<div class="pair"><small>${k}</small><strong>${v}</strong></div>`).join('')}
+ ${scan?'<p class="sub">Kun forhåndsvisning. Kamera og lagring er ikke aktivert.</p><button class="primary" data-close>Ferdig</button>':`<button class="primary" data-fav="${w.id}">${icon('heart')}${favorites.has(w.id)?'Fjern fra favoritter':'Legg til i favoritter'}</button>`}</div>`;
+ if(!modal.open)modal.showModal();
+}
+document.addEventListener('click',event=>{
+ const button=event.target.closest('button');
+ if(!button)return;
+ const d=button.dataset;
+ if('close'in d)return modal.close();
+ if(button.id==='choose'){
+   pick=pick===design?'':design;
+   try{localStorage.setItem('wineStudioChoice',pick)}catch{studio();$('#caption').innerText='Valget gjelder bare til siden lukkes.';return}
+   studio();return;
+ }
+ if('wine'in d)return show(wines[+d.wine]);
+ if(d.go==='add')return show(wines[1],true);
+ if('fav'in d){
+   const id=+d.fav;
+   if(favorites.has(id))favorites.delete(id);else favorites.add(id);
+   if(modal.open)show(wines[id]);
+ }else if(d.design)design=d.design;
+ else if(d.size){size=d.size;$('#stage').scrollLeft=0}
+ else if(button.id==='mode')modes[design]=activeMode()==='dark'?'light':'dark';
+ else if(d.meal)meal=d.meal;
+ else if(d.go||d.filter){
+   if(page!=='cellar'||d.go)query='';
+   filter=d.filter||'Alle';page=d.go||'cellar';app.scrollTop=0;
+ }
+ render();
+});
+document.addEventListener('input',event=>{
+ if(event.target.type==='search'){query=event.target.value;$('#results').innerHTML=cards(matches())}
+});
+render();
+</script>
+</html>
