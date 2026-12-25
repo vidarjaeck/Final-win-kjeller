@@ -63,3 +63,29 @@ to the wine, and opening a bottle from wine details adds an entry automatically.
 language selector (visual only for English), notification and bottle-generation
 toggles, sharing/export placeholders and "Nullstill innstillinger". Settings are
 saved in localStorage.
+
+## V2 app — React + TypeScript + Vite
+
+The Château V2 prototype is being turned into a real app in [`v2/`](./v2).
+The single-file showroom stays for reference; the React app contains the same
+screens split into maintainable components.
+
+```bash
+cd v2
+npm install
+npm run dev      # local dev server
+npm run build    # type-check + production build into v2/dist
+npm run preview  # serve the production build
+```
+
+Structure:
+
+- `src/data/wines.ts` – demo wines, defaults and bottle shape data
+- `src/lib/` – bottle style resolution, formatting and demo sommelier rules
+- `src/store.tsx` – app state (wines, favourites, journal, chat, settings, UI)
+- `src/components/` – Header, Bottle, Scene, WineCards, WineDetail, icons
+- `src/pages/` – Home, Cellar, Add, Sommelier, More + tabs (Statistik, Vinstativ,
+  Smaksdagbok, Favoritter, Innstillinger)
+
+Still demo data (in-memory wines and journal, localStorage for settings);
+database, auth and real AI/label processing come in the next steps.
