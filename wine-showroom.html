@@ -150,14 +150,55 @@ input::placeholder{color:var(--muted)}
 .C .art{min-width:20%}
 .C .bottle{height:125px}
 .C .info{padding:15px}
-dialog{width:min(440px,94vw);border:1px solid var(--line);border-radius:20px;padding:0;max-height:92dvh}
+dialog{width:var(--dialogw,min(940px,96vw));border:1px solid var(--line);border-radius:20px;padding:0;max-height:94dvh}
 dialog::backdrop{background:#0b0810a3;backdrop-filter:blur(5px)}
 dialog .circle{position:absolute;top:14px;right:14px;z-index:1}
+dialog .circle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 dialog .art{height:225px}
 dialog .bottle{height:215px}
 .detail{padding:26px;display:grid;gap:15px}
 .detail .pair{border-bottom:1px solid var(--line);padding-bottom:10px}
 .note{text-align:center;color:var(--muted);font-size:12px;padding:20px 0}
+.wdetail{display:grid;grid-template-columns:minmax(230px,.8fr) minmax(0,1.2fr);max-height:92dvh;overflow:auto;overscroll-behavior:contain;background:linear-gradient(90deg,var(--tint) 0 39.95%,var(--bg) 40%)}
+.stageCol{position:sticky;top:0;align-self:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:44px 20px 26px;background:radial-gradient(ellipse at 50% 38%,#ffffff80,transparent 70%),var(--tint);min-height:540px}
+.stageCol .art{background:none;width:auto;min-width:0;overflow:visible;height:auto}
+.stageCol .bottle{height:320px;width:128px}
+.viewSwitch{display:flex;background:color-mix(in srgb,var(--surface) 80%,transparent);border:1px solid var(--line);border-radius:30px;padding:3px;gap:2px}
+.viewSwitch button{min-height:34px;padding:5px 13px;border-radius:24px;font-size:12px;font-weight:600;color:var(--muted)}
+.viewSwitch button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.labelPhoto{display:grid;place-items:center;width:100%;padding:22px 0;cursor:zoom-in}
+.labelCard{width:150px;min-height:196px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:18px 12px;background:#f9f1dc;color:#3a2a18;border:1px solid #c9b48f;box-shadow:0 14px 26px #3a24122e;transform:rotate(-2.5deg);border-radius:3px;font-family:Georgia,serif;transition:transform .2s}
+.labelPhoto.zoom .labelCard{transform:rotate(0) scale(1.55);z-index:3}
+.labelCard b{font-size:19px;letter-spacing:.06em}
+.labelCard span{font-size:9px;letter-spacing:.2em;text-transform:uppercase}
+.labelCard .lname{font-size:12px;border-top:1px solid #b9a37c;border-bottom:1px solid #b9a37c;padding:6px 4px;letter-spacing:.1em}
+.detailBody{padding:36px 28px 30px;display:grid;gap:16px;align-content:start}
+.detailBody h2{font-size:clamp(27px,3.4cqw,38px)}
+.detailSub{font-size:13px;line-height:1.55;color:var(--muted)}
+.starsWrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.starsWrap b{font-size:14px}
+.stars{display:flex;align-items:center}
+.stars button{font-size:23px;line-height:1;min-height:38px;padding:0 3px;color:var(--line)}
+.stars button.on{color:var(--accent)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.fact{padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.fact small{display:block;font-size:10px;letter-spacing:.09em;text-transform:uppercase}
+.fact strong{display:block;font-size:14px;margin-top:3px}
+.windowBar{position:relative;height:12px;border-radius:20px;background:var(--line);margin:26px 0 12px}
+.windowRange{position:absolute;top:0;bottom:0;left:var(--s);width:var(--w);border-radius:20px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 50%,transparent),var(--accent))}
+.windowNow{position:absolute;top:-6px;bottom:-6px;width:3px;border-radius:3px;background:var(--ink);left:var(--n)}
+.windowNow:before{content:'Nå';position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:var(--ink)}
+.windowYears{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.profile{display:grid;gap:11px}
+.profileRow{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:12px;font-size:13px}
+.stepper{display:flex;align-items:center;gap:12px}
+.stepper button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);font-size:19px;display:grid;place-items:center;background:var(--surface)}
+.stepper b{font-size:18px;font-variant-numeric:tabular-nums}
+.detailActions{display:flex;gap:9px;flex-wrap:wrap}
+.detailActions .primary{flex:1;min-width:170px}
+.detailActions .primary[disabled]{opacity:.45;cursor:not-allowed}
+.divider{height:1px;background:var(--line);margin:2px 0}
+.detailBody .pair h3{font-size:20px}
 @container (min-width:1020px){
   #app:is(.B,.C){display:grid;grid-template-columns:215px 1fr}
   :is(.B,.C) header{flex-direction:column;align-items:stretch;justify-content:start;gap:40px;padding:34px 14px;border-right:1px solid var(--line);border-bottom:none}
@@ -218,6 +259,12 @@ dialog .bottle{height:215px}
   .chip{font-size:13px;padding:8px 12px}
   .section .link{white-space:nowrap;font-size:13px}
   .chart{margin-top:14px}
+  .wdetail{grid-template-columns:1fr;max-height:88dvh;background:var(--bg)}
+  .stageCol{position:relative;min-height:210px;padding:32px 16px 10px}
+  .stageCol .bottle{height:200px;width:82px}
+  .detailBody{padding:8px 18px 24px}
+  .labelCard{transform:rotate(-2deg) scale(.8)}
+  .labelPhoto.zoom .labelCard{transform:scale(1.2)}
 }
 @media(max-width:1100px){#studio{justify-content:center;gap:8px}.studioTitle{display:none}}
 @media(max-width:680px){
@@ -255,8 +302,7 @@ dialog .bottle{height:215px}
   <button class="choice" id="choose"></button>
 </div>
 <div class="foot" id="caption" aria-live="polite"></div>
-<div id="stage"><div id="preview"><div id="app"></div></div></div>
-<dialog aria-label="Detaljer"></dialog>
+<div id="stage"><div id="preview"><div id="app"></div><dialog aria-label="Detaljer"></dialog></div></div>
 <script>
 const $=selector=>document.querySelector(selector);
 const app=$('#app'), preview=$('#preview'), modal=$('dialog');
@@ -275,7 +321,22 @@ const wines=[
  ['Brunello','Villa Oliva',2020,'Toscana','Italia','Rød',6,579,'D1','Vent','Lam','#c9c5b8','#593c45','Sangiovese'],
  ['Riesling','Hofgarten',2023,'Mosel','Tyskland','Hvit',4,239,'A4','Drikk snart','Fisk','#d0d8dc','#455d50','Riesling']
 ].map(([name,producer,year,region,country,type,qty,price,slot,status,food,tint,foil,grape],id)=>({id,name,producer,year,region,country,type,qty,price,slot,status,food,tint,foil,grape}));
+const wineProfiles=[
+ {drinkFrom:2022,drinkUntil:2038,alcohol:14.5,body:5,acidity:4,tannin:5,sweetness:1,rating:94,notes:'Tjære, rose og kirsebær. Fortsatt ung, men åpner seg etter en time i karaffel.'},
+ {drinkFrom:2024,drinkUntil:2030,alcohol:12.5,body:2,acidity:5,tannin:1,sweetness:1,rating:92,notes:'Mineraler og sitrus. Passer til skjell og fisk med smørsaus.'},
+ {drinkFrom:2021,drinkUntil:2031,alcohol:14,body:4,acidity:4,tannin:4,sweetness:1,rating:91,notes:'Røde bær, vanilje og lær fra eik og modning.'},
+ {drinkFrom:2022,drinkUntil:2030,alcohol:12,body:2,acidity:5,tannin:1,sweetness:1,rating:93,notes:'Fine bobler, eple og brioche. En klassisk aperitiff.'},
+ {drinkFrom:2025,drinkUntil:2040,alcohol:14.5,body:5,acidity:4,tannin:5,sweetness:1,rating:96,notes:'Kirsebær, krydder og lær. Fortsatt ung – bør lagres.'},
+ {drinkFrom:2024,drinkUntil:2032,alcohol:10.5,body:2,acidity:5,tannin:1,sweetness:3,rating:90,notes:'Frisk, floral og litt søt. Passer til krydret fisk.'}
+];
+wines.forEach((w,i)=>Object.assign(w,wineProfiles[i]));
 const favorites=new Set([0,3]);
+let journal=[
+ {date:'21.12.2026',wine:'Barolo Riserva 2016',note:'Lammeskank · 93/100'},
+ {date:'12.12.2026',wine:'Chablis Premier Cru 2022',note:'Kveite i smørsaus · 91/100'},
+ {date:'03.12.2026',wine:'Rioja Reserva 2018',note:'Entrecôte · 90/100'}
+];
+let detailWineId=0,detailView='bottle',labelZoom=false;
 const devices={auto:'Auto',phone:'Mobil',tablet:'Nettbrett',desktop:'Web'};
 const sections={home:'Hjem',cellar:'Kjeller',add:'Legg til',ai:'Sommelier',more:'Mer'};
 const moreTabs={stats:'Statistikk',rack:'Vinstativ',journal:'Smaksdagbok',favorites:'Favoritter',settings:'Innstillinger'};
@@ -304,7 +365,7 @@ try{pick=localStorage.getItem('wineStudioChoice')||''}catch{console.warn('Lokalt
 if(Object.hasOwn(styles,pick))design=pick;
 const money=n=>n.toLocaleString('nb-NO')+' kr';
 const sum=list=>list.reduce((total,w)=>total+w.qty,0);
-const ready=w=>w.status!=='Vent';
+const ready=w=>w.status!=='Vent'&&w.qty>0;
 const activeMode=()=>modes[design]||styles[design][2];
 const theme=()=>design+' '+activeMode();
 function bottleStyle(type){
@@ -319,6 +380,7 @@ function bottleStyle(type){
 }
 function fit(){
  preview.style.setProperty('--available',Math.max(320,innerHeight-$('#stage').offsetTop-8)+'px');
+ preview.style.setProperty('--dialogw',Math.min(940,Math.round(innerWidth*0.96),Math.round(preview.offsetWidth*0.92))+'px');
 }
 window.addEventListener('resize',fit);
 function studio(){
@@ -379,7 +441,7 @@ function dashboard(){
  const hero=`<div class="hero">${scene()}<span class="eyebrow">${tag}</span><h1>${title}</h1><p>${copy}</p><button class="primary" ${design==='B'?'data-go="ai"':'data-wine="0"'}>${design==='B'?'Velg matrett':'Se anbefaling'}${icon('arrow')}</button></div>`;
  const chart=`<div class="panel"><h2>Fordeling</h2><div class="chart"><div class="ring" style="background:conic-gradient(#75dbc1 0 45.833%,#b2a0ec 45.833% 79.167%,#efba79 79.167%)"><div><span class="number">${sum(wines)}</span><small>flasker</small></div></div><div class="legend">${['Rød','Hvit','Musserende'].map((t,i)=>`<button style="width:100%" class="pair" data-filter="${t}"><span><i class="dot" style="background:${['#75dbc1','#b2a0ec','#efba79'][i]}"></i>${t}</span><b>${sum(wines.filter(w=>w.type===t))}</b></button>`).join('')}</div></div></div>`;
  return (design==='C'?`<h1>Din oversikt</h1>${stats()}<div class="analysis">${chart}${hero}</div>`:hero+stats())+
- `<div class="section"><h2>${design==='A'?'Fra kjelleren':design==='C'?'Prioritert nå':'Drikkeklare nå'}</h2><button class="link" data-filter="Drikkeklare">Se alle ${icon('arrow')}</button></div>${cards(design==='C'?[wines[2],wines[5]]:wines.slice(0,3))}`;
+ `<div class="section"><h2>${design==='A'?'Fra kjelleren':design==='C'?'Prioritert nå':'Drikkeklare nå'}</h2><button class="link" data-filter="Drikkeklare">Se alle ${icon('arrow')}</button></div>${cards((design==='C'?[wines[2],wines[5]]:wines.filter(ready)).slice(0,3))}`;
 }
 function matches(){
  return wines.filter(w=>(filter==='Alle'||filter===w.type||filter===w.status||(filter==='Drikkeklare'&&ready(w)))&&query.toLowerCase().trim().split(/\s+/).every(term=>[w.name,w.producer,w.year,w.region,w.country,w.slot,w.grape].join(' ').toLowerCase().includes(term)));
@@ -405,17 +467,12 @@ function content(){
  if(page==='more'){
    const tabButtons=Object.entries(moreTabs).map(([id,label])=>`<button class="chip" aria-pressed="${moreTab===id}" data-more="${id}">${label}</button>`).join('');
    const typeTotals={'Rød':sum(wines.filter(w=>w.type==='Rød')),'Hvit':sum(wines.filter(w=>w.type==='Hvit')),'Musserende':sum(wines.filter(w=>w.type==='Musserende'))};
-   const entries=[
-    ['21.12.2026','Barolo Riserva 2016','Lammeskank · 93/100'],
-    ['12.12.2026','Chablis Premier Cru 2022','Kveite i smørsaus · 91/100'],
-    ['03.12.2026','Rioja Reserva 2018','Entrecôte · 90/100']
-   ];
    const rackSlots={A1:'Brut',A2:'Chablis',A4:'Riesling',B4:'Barolo',C3:'Rioja',D1:'Brunello'};
    const body={
     stats:`<div class="split"><div class="panel"><h2>Samling nå</h2>${stats()}<p class="kv">Gjennomsnittspris: ${money(Math.round(wines.reduce((t,w)=>t+w.price*w.qty,0)/sum(wines)))}</p></div>
     <div class="panel"><h2>Fordeling per type</h2><div class="bars">${Object.entries(typeTotals).map(([name,total])=>`<div class="barRow"><span>${name}</span><div class="bar"><i style="width:${Math.round(total/sum(wines)*100)}%"></i></div><b>${total}</b></div>`).join('')}</div></div></div>`,
     rack:`<div class="panel"><h2>Vinstativ</h2><p class="kv">Demo av plassering i skap A-D og kolonne 1-6.</p><div class="rack">${'ABCD'.split('').flatMap(row=>[1,2,3,4,5,6].map(col=>{const key=row+col;const label=rackSlots[key]||'Ledig';return `<div class="rackSlot"><b>${key}</b><span>${label}</span></div>`;})).join('')}</div></div>`,
-    journal:`<div class="panel"><h2>Smaksdagbok</h2><div class="journal">${entries.map(([date,wine,note])=>`<article class="entry"><div class="pair"><span class="tag">${date}</span><h3>${wine}</h3></div><p>${note}</p></article>`).join('')}</div></div>`,
+    journal:`<div class="panel"><h2>Smaksdagbok</h2><div class="journal">${journal.map(e=>`<article class="entry"><div class="pair"><span class="tag">${e.date}</span><h3>${e.wine}</h3></div><p>${e.note}</p></article>`).join('')}</div></div>`,
     favorites:`<div class="section"><h2>Favoritter</h2></div>${cards(wines.filter(w=>favorites.has(w.id)))}`,
     settings:`<div class="panel"><h2>Innstillinger</h2><div class="journal">
     <article class="entry"><div class="pair"><h3>Designvalg</h3><span class="kv">${styles[design][0]}</span></div><p>Lagres lokalt i nettleseren.</p></article>
@@ -438,13 +495,56 @@ function render(){
  if($('.search input'))$('.search input').value=query;
  studio();
 }
-function show(w,scan=false){
+function show(w,notice=''){
+ const same=detailWineId===w.id, sc=same&&modal.open?(modal.querySelector('.wdetail')?.scrollTop||0):0;
+ detailWineId=w.id;
  modal.className=theme();
- modal.innerHTML=`<button class="circle" aria-label="Lukk" data-close>${icon('close')}</button>${bottle(w)}<div class="detail"><span class="eyebrow">${scan?'Eksempel på skanneresultat':w.region+' · '+w.country}</span>
- <h2>${w.name} ${w.year}</h2><p>${w.producer} · ${w.grape}</p>
- ${[['Plassering','Hylle '+w.slot],['Antall',w.qty+' flasker'],['Pris per flaske',money(w.price)],['Drikkevindu',w.status],['Passer til',w.food]].map(([k,v])=>`<div class="pair"><small>${k}</small><strong>${v}</strong></div>`).join('')}
- ${scan?'<p class="sub">Kun forhåndsvisning. Kamera og lagring er ikke aktivert.</p><button class="primary" data-close>Ferdig</button>':`<button class="primary" data-fav="${w.id}">${icon('heart')}${favorites.has(w.id)?'Fjern fra favoritter':'Legg til i favoritter'}</button>`}</div>`;
+ const s=w.style||bottleStyle(w.type);
+ const nowY=new Date().getFullYear(),from=w.drinkFrom||w.year,until=w.drinkUntil||w.year+10;
+ const lo=Math.min(from,nowY),hi=Math.max(until,nowY),span=Math.max(1,hi-lo);
+ const stars=[1,2,3,4,5].map(n=>`<button class="${n<=Math.round((w.rating||0)/20)?'on':''}" data-rate="${n}" aria-label="${n} av 5 stjerner">★</button>`).join('');
+ const profile=[['Fylde',w.body],['Syre',w.acidity],['Tannin',w.tannin],['Sødme',w.sweetness]].map(([k,v])=>`<div class="profileRow"><span>${k}</span><div class="bar"><i style="width:${Math.max(0,Math.min(100,(v||0)*20))}%"></i></div></div>`).join('');
+ const labelView=`<button class="labelPhoto ${labelZoom?'zoom':''}" data-zoom aria-label="Forstørr eller tilbakestill etikettfoto"><span class="labelCard"><span>${w.year}</span><b>${w.producer.toUpperCase()}</b><span class="lname">${w.name.toUpperCase()}</span><span style="font-size:8px;font-style:normal">${w.region.toUpperCase()} · ${w.country.toUpperCase()}</span></span></button>`;
+ const similar=wines.filter(x=>x.id!==w.id&&x.qty>0&&(x.type===w.type||x.country===w.country)).slice(0,3);
+ modal.innerHTML=`<button class="circle" aria-label="Lukk" data-close>${icon('close')}</button>
+ <div class="wdetail" style="--tint:${w.tint}">
+  <div class="stageCol" style="--tint:${w.tint}">
+   <div class="viewSwitch" role="group" aria-label="Bildefremvisning">
+    <button data-view="bottle" aria-pressed="${detailView==='bottle'}">Generert flaske</button>
+    <button data-view="label" aria-pressed="${detailView==='label'}">Etikettfoto</button>
+   </div>
+   ${detailView==='label'?labelView:bottle(w)}
+   <span class="kv" style="font-size:12px;color:#5c4636">${detailView==='label'?(labelZoom?'Trykk for å forminske':'Trykk for å forstørre originalfoto'):'Automatisk form: '+s.shape+' · '+s.glass}</span>
+  </div>
+  <div class="detailBody">
+   <span class="eyebrow">${w.region} · ${w.country}</span>
+   <h2>${w.name}</h2>
+   <p class="detailSub">${w.producer} · ${w.year} · ${w.grape}</p>
+   <div class="starsWrap"><b>${w.rating||0}/100</b><div class="stars" role="group" aria-label="Din vurdering">${stars}</div><span class="tag">${w.status}</span></div>
+   <div class="facts">
+    ${[['Årgang',w.year],['Region',w.region],['Drue',w.grape],['Alkohol',(w.alcohol||'–')+' %'],['Volum','0,75 L'],['Plassering','Hylle '+w.slot],['Pris',money(w.price)+' / stk'],['Type',w.type]].map(([k,v])=>`<div class="fact"><small>${k}</small><strong>${v}</strong></div>`).join('')}
+   </div>
+   <div>
+    <div class="pair"><h3>Drikkevindu</h3><b>${from}–${until}</b></div>
+    <div class="windowBar"><span class="windowRange" style="--s:${((from-lo)/span*100).toFixed(1)}%;--w:${((until-from)/span*100).toFixed(1)}%"></span><span class="windowNow" style="--n:${((nowY-lo)/span*100).toFixed(1)}%"></span></div>
+    <div class="windowYears"><span>${lo}</span><span>${nowY} · ${w.status}</span><span>${hi}</span></div>
+   </div>
+   <div><h3 style="margin-bottom:10px">Smaksprofil</h3><div class="profile">${profile}</div></div>
+   <div><h3 style="margin-bottom:8px">Passer til</h3><div class="chips" style="margin:0"><span class="chip" style="cursor:default">${w.food}</span><button class="chip" data-go="ai">Spør sommelieren</button></div></div>
+   <p class="detailSub"><strong>Smaksnotater:</strong> ${w.notes||'Ingen notater ennå.'}</p>
+   <div class="divider"></div>
+   <div class="pair"><span><strong>Antall på lager</strong><small style="display:block">${w.qty>0?'Klar for åpning':'Utsolgt'}</small></span><div class="stepper"><button data-qty="-1" aria-label="Fjern én flaske">−</button><b>${w.qty}</b><button data-qty="1" aria-label="Legg til én flaske">+</button></div></div>
+   <div class="detailActions">
+    <button class="primary" data-openb="${w.id}" ${w.qty<=0?'disabled':''}>${icon('glass')}Åpne en flaske</button>
+    <button class="pill" data-fav="${w.id}" aria-pressed="${favorites.has(w.id)}">${icon('heart')}${favorites.has(w.id)?'Favoritt':'Legg til favoritt'}</button>
+   </div>
+   ${notice?`<p class="tag" role="status" style="justify-self:start">${notice}</p>`:''}
+   ${similar.length?`<div class="divider"></div><div><h3 style="margin-bottom:8px">Lignende i kjelleren</h3><div class="chips" style="margin:0">${similar.map(x=>`<button class="chip" data-wine="${x.id}">${x.name} ${x.year}</button>`).join('')}</div></div>`:''}
+   <div class="note" style="padding:4px 0">Demo · Originaletiketten er simulert til visningen</div>
+  </div>
+ </div>`;
  if(!modal.open)modal.showModal();
+ const box=modal.querySelector('.wdetail');if(box&&sc)box.scrollTop=sc;
 }
 document.addEventListener('click',event=>{
  const button=event.target.closest('button');
@@ -456,7 +556,12 @@ document.addEventListener('click',event=>{
    try{localStorage.setItem('wineStudioChoice',pick)}catch{studio();$('#caption').innerText='Valget gjelder bare til siden lukkes.';return}
    studio();return;
  }
- if('wine'in d)return show(wines[+d.wine]);
+ if('wine'in d){detailView='bottle';labelZoom=false;return show(wines[+d.wine])}
+ if('view'in d){detailView=d.view;labelZoom=false;show(wines[detailWineId]);return}
+ if('zoom'in d){labelZoom=!labelZoom;show(wines[detailWineId]);return}
+ if('rate'in d){const w=wines[detailWineId];w.rating=(+d.rate)*20;show(w);render();return}
+ if('qty'in d){const w=wines[detailWineId];w.qty=Math.max(0,w.qty+(+d.qty));if(w.qty===0)w.status='Utsolgt';show(w);render();return}
+ if('openb'in d){const w=wines[+d.openb];if(w.qty<=0)return;w.qty-=1;if(w.qty===0)w.status='Utsolgt';journal.unshift({date:new Date().toLocaleDateString('nb-NO'),wine:w.name+' '+w.year,note:'Åpnet en flaske · '+(w.rating||0)+'/100'});render();show(w,'Åpnet en flaske. Loggført i smaksdagboken.');return}
  if('fav'in d){
    const id=+d.fav;
    if(favorites.has(id))favorites.delete(id);else favorites.add(id);
@@ -475,6 +580,7 @@ document.addEventListener('click',event=>{
    if(page!=='cellar'||d.go)query='';
    filter=d.filter||'Alle';page=d.go||'cellar';
    if(d.go==='more')moreTab='stats';
+   if(modal.open)modal.close();
    app.scrollTop=0;
  }
  render();

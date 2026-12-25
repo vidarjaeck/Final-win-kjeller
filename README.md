@@ -19,3 +19,10 @@ dark Bordeaux or Burgundy bottles for reds, lighter glass for whites, clear
 glass with pink wine for rosé, and a heavier bottle with foil for Champagne.
 Support manual overrides and different volumes, including Magnum. Prefer local
 rendering. Build this into the app rather than a separate bottle prototype.
+
+### Wine details screen (showroom prototype)
+
+Selecting a wine opens a detail view with a generated-bottle / simulated original-label
+toggle (zoom), tasting profile, drinking-window timeline, key facts, interactive rating
+and stock, "Åpne en flaske" consumption logging into Smaksdagbok, and similar wines.
+All state is in-memory demo data.
