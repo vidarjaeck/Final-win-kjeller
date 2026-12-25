@@ -96,6 +96,8 @@ The API lives in [`v2/server`](./v2/server) and uses Node.js's built-in SQLite
 
 - Local email + password accounts (scrypt hashing) with HttpOnly session cookies
 - Per-user wines, favourites, journal entries, chat history and settings
+- Configurable wine rack per user: name, height (rows 1–12) and width (columns 1–12),
+  stored via `/api/rack`; resizing warns about wines placed outside the new grid
 - Atomic "Åpne en flaske" endpoint: decrements stock and logs a journal entry
 - `POST /api/demo/seed` fills an empty account with example wines
 - Automated API tests in `v2/server/test`

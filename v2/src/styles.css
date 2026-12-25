@@ -492,8 +492,22 @@ textarea::placeholder {
 /* Wine rack */
 .rack {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(var(--cols, 6), minmax(84px, 1fr));
   gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.rackForm {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  margin: 10px 0 14px;
+  background: var(--bg);
+}
+
+.rackForm .fieldGrid {
+  margin-top: 0;
 }
 
 .rackHead {
@@ -1697,7 +1711,8 @@ button.distRow:hover {
     grid-template-columns: 84px 1fr auto;
   }
   .rack {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    overflow-x: visible;
   }
   .bottle {
     height: 150px;

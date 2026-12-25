@@ -61,6 +61,12 @@ export interface AuthUser {
   displayName: string;
 }
 
+export interface Rack {
+  name: string;
+  rows: number;
+  cols: number;
+}
+
 export interface JournalEntry {
   id: number;
   date: string;

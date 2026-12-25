@@ -20,10 +20,13 @@ import type {
   JournalForm,
   MoreTab,
   Page,
+  Rack,
   Settings,
   Wine,
   WineType,
 } from './types';
+
+const DEFAULT_RACK: Rack = { name: 'Vinskap 1', rows: 4, cols: 6 };
 
 const todayInput = () => new Date().toISOString().slice(0, 10);
 
@@ -67,6 +70,8 @@ interface AppContextValue {
   journal: JournalEntry[];
   chat: ChatMessage[];
   settings: Settings;
+  rack: Rack;
+  updateRack: (patch: Partial<Rack>) => void;
   activeMode: 'light' | 'dark';
   page: Page;
   moreTab: MoreTab;
@@ -135,6 +140,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [journal, setJournal] = useState<JournalEntry[]>([]);
   const [chat, setChat] = useState<ChatMessage[]>([]);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  const [rack, setRack] = useState<Rack>(DEFAULT_RACK);
   const [page, setPage] = useState<Page>('home');
   const [moreTab, setMoreTab] = useState<MoreTab>('stats');
   const [filter, setFilter] = useState('Alle');
@@ -156,17 +162,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [rackPicking, setRackPicking] = useState(false);
 
   const loadData = useCallback(async () => {
-    const [wineList, journalList, chatList, serverSettings] = await Promise.all([
+    const [wineList, journalList, chatList, serverSettings, serverRack] = await Promise.all([
       api.wines(),
       api.journal(),
       api.chat(),
       api.settings(),
+      api.rack(),
     ]);
     setWines(wineList);
     setFavorites(wineList.filter((w) => w.favourite).map((w) => w.id));
     setJournal(journalList);
     setChat(chatList.map((m) => ({ role: m.role, text: m.text, ids: m.ids })));
     setSettings({ ...DEFAULT_SETTINGS, ...serverSettings });
+    setRack({ ...DEFAULT_RACK, ...serverRack });
     setJournalForm(emptyJournalForm(wineList[0]?.id ?? 0));
   }, []);
 
@@ -231,6 +239,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setJournal([]);
     setChat([]);
     setSettings(DEFAULT_SETTINGS);
+    setRack(DEFAULT_RACK);
     setPage('home');
     setMoreTab('stats');
     setFilter('Alle');
@@ -284,6 +293,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const resetSettings = useCallback(() => {
     saveSettingsState(DEFAULT_SETTINGS);
   }, [saveSettingsState]);
+
+  const updateRack = useCallback(
+    (patch: Partial<Rack>) => {
+      const next = { ...rack, ...patch };
+      setRack(next);
+      void api
+        .saveRack(next)
+        .then((saved) => setRack(saved))
+        .catch(() => undefined);
+    },
+    [rack],
+  );
 
   const isDark = activeMode === 'dark';
   const toggleTheme = useCallback(() => {
@@ -604,6 +625,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       journal,
       chat,
       settings,
+      rack,
+      updateRack,
       activeMode,
       page,
       moreTab,
@@ -656,7 +679,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }),
     [
       user, authReady, login, signup, logout, seedDemo, wines, favorites, journal, chat,
-      settings, activeMode, page, moreTab, filter, geoFilter, query, detailWineId,
+      settings, rack, updateRack, activeMode, page, moreTab, filter, geoFilter, query, detailWineId,
       detailNotice, addType, addPhoto, addAnalyzed, addError, addForm, addSelection,
       journalForm, journalError, rackMoveId, rackPicking, go, goMore, applyFilter,
       applyGeoFilter, openWine, closeWine, openWineById, adjustQty, rateWine, openBottle,

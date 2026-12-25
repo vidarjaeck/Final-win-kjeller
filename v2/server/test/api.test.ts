@@ -162,6 +162,40 @@ test('isolation: users only see and change their own wines', async () => {
   }
 });
 
+test('rack: default dimensions, update, clamping and user isolation', async () => {
+  const { server, client } = await start();
+  try {
+    const a = client();
+    const b = client();
+    await a.call('POST', '/api/auth/signup', { email: 'a@example.com', password: 'hemmelig123' });
+    await b.call('POST', '/api/auth/signup', { email: 'b@example.com', password: 'hemmelig123' });
+
+    assert.deepEqual((await a.call('GET', '/api/rack')).body, {
+      name: 'Vinskap 1',
+      rows: 4,
+      cols: 6,
+    });
+    const updated = await a.call('PUT', '/api/rack', {
+      name: 'Kjeller nord',
+      rows: 7,
+      cols: 8,
+    });
+    assert.deepEqual(updated.body, { name: 'Kjeller nord', rows: 7, cols: 8 });
+
+    const clamped = await a.call('PUT', '/api/rack', { rows: 99, cols: 0 });
+    assert.deepEqual(clamped.body, { name: 'Kjeller nord', rows: 12, cols: 1 });
+
+    // Another user keeps the default rack.
+    assert.deepEqual((await b.call('GET', '/api/rack')).body, {
+      name: 'Vinskap 1',
+      rows: 4,
+      cols: 6,
+    });
+  } finally {
+    await close(server);
+  }
+});
+
 test('chat and settings persist per user', async () => {
   const { server, client } = await start();
   try {

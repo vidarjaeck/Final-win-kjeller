@@ -1,4 +1,4 @@
-import type { AuthUser, ChatMessage, JournalEntry, Settings, Wine } from './types';
+import type { AuthUser, ChatMessage, JournalEntry, Rack, Settings, Wine } from './types';
 
 export class ApiError extends Error {
   status: number;
@@ -63,6 +63,9 @@ export const api = {
 
   settings: () => request<Partial<Settings>>('GET', '/api/settings'),
   saveSettings: (settings: Settings) => request<Settings>('PUT', '/api/settings', settings),
+
+  rack: () => request<Rack>('GET', '/api/rack'),
+  saveRack: (rack: Rack) => request<Rack>('PUT', '/api/rack', rack),
 
   seedDemo: () => request<{ ok: boolean }>('POST', '/api/demo/seed'),
 };

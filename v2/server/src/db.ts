@@ -77,6 +77,14 @@ CREATE TABLE IF NOT EXISTS settings (
   user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   data_json TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS racks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL DEFAULT 'Vinskap 1',
+  rows INTEGER NOT NULL DEFAULT 4,
+  cols INTEGER NOT NULL DEFAULT 6,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 `;
 
 export function openDb(file: string): Db {

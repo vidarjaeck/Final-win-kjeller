@@ -7,6 +7,7 @@ import { journalRoutes } from './routes/journal';
 import { chatRoutes } from './routes/chat';
 import { settingsRoutes } from './routes/settings';
 import { demoRoutes } from './routes/demo';
+import { rackRoutes } from './routes/rack';
 
 export interface AppOptions {
   isProduction?: boolean;
@@ -29,6 +30,7 @@ export function createApp(db: Db, options: AppOptions = {}): Express {
   app.use('/api/chat', guard, chatRoutes(db));
   app.use('/api/settings', guard, settingsRoutes(db));
   app.use('/api/demo', guard, demoRoutes(db));
+  app.use('/api/rack', guard, rackRoutes(db));
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Ikke funnet.' });
