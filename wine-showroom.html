@@ -96,6 +96,20 @@ input::placeholder{color:var(--muted)}
 .chip{min-height:40px}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--round);padding:24px}
 .panel p{margin:12px 0 20px}
+.split{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
+.bars{display:grid;gap:10px}
+.barRow{display:grid;grid-template-columns:110px 1fr auto;align-items:center;gap:10px}
+.bar{height:8px;border-radius:20px;background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.bar i{display:block;height:100%;border-radius:20px;background:var(--accent)}
+.rack{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.rackSlot{border:1px solid var(--line);border-radius:10px;padding:8px;min-height:72px;background:var(--surface)}
+.rackSlot b{display:block;font-size:12px;color:var(--muted)}
+.rackSlot span{font-size:11px;display:block;margin-top:3px}
+.journal{display:grid;gap:10px}
+.entry{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.entry .pair{justify-content:flex-start;gap:10px}
+.entry h3{font-size:18px}
+.kv{font-size:13px;color:var(--muted)}
 .A header{flex-wrap:wrap;justify-content:center;position:relative;padding:22px 4% 12px}
 .A .brand{justify-content:center;width:100%;font-size:32px;letter-spacing:.04em}
 .A .actions{position:absolute;right:4%;top:18px}
@@ -191,7 +205,9 @@ dialog .bottle{height:215px}
   .stat,.B .stat{padding:11px 14px}
   .stat small{font-size:12px}
   .section{margin:20px 0 10px;gap:4px}
-  .grid,.C .grid,.analysis{grid-template-columns:1fr;gap:12px}
+  .grid,.C .grid,.analysis,.split{grid-template-columns:1fr;gap:12px}
+  .barRow{grid-template-columns:84px 1fr auto}
+  .rack{grid-template-columns:repeat(3,1fr)}
   .B .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .B .info{padding:12px}
   .B .info h3{padding:0;font-size:19px}
@@ -229,6 +245,7 @@ dialog .bottle{height:215px}
 <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
 <symbol id="find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
 <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="more" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></symbol>
 <linearGradient id="shine"><stop stop-color="#000" stop-opacity=".7"/><stop offset=".14" stop-color="#fff" stop-opacity=".08"/><stop offset=".23" stop-color="#fff" stop-opacity=".32"/><stop offset=".32" stop-color="#fff" stop-opacity=".05"/><stop offset=".75" stop-color="#000" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></linearGradient>
 </defs></svg>
 <div id="studio">
@@ -260,8 +277,29 @@ const wines=[
 ].map(([name,producer,year,region,country,type,qty,price,slot,status,food,tint,foil,grape],id)=>({id,name,producer,year,region,country,type,qty,price,slot,status,food,tint,foil,grape}));
 const favorites=new Set([0,3]);
 const devices={auto:'Auto',phone:'Mobil',tablet:'Nettbrett',desktop:'Web'};
-const sections={home:'Hjem',cellar:'Kjeller',add:'Legg til',ai:'Sommelier',heart:'Favoritter'};
-let design='D',size='auto',page='home',filter='Alle',query='',meal='Lam',pick='',modes={};
+const sections={home:'Hjem',cellar:'Kjeller',add:'Legg til',ai:'Sommelier',more:'Mer'};
+const moreTabs={stats:'Statistikk',rack:'Vinstativ',journal:'Smaksdagbok',favorites:'Favoritter',settings:'Innstillinger'};
+const bottleChoices={
+ shape:['Bordeaux','Burgund','Champagne','Alsace'],
+ glass:['Mørk grønn','Grønn','Klar','Rosé'],
+ capsule:['Burgunder','Sort','Sølv','Gull','Roségull']
+};
+const bottleDefaults={
+ 'Rød':{shape:'Bordeaux',glass:'Mørk grønn',capsule:'Burgunder'},
+ 'Hvit':{shape:'Alsace',glass:'Grønn',capsule:'Sølv'},
+ 'Rosé':{shape:'Burgund',glass:'Rosé',capsule:'Roségull'},
+ 'Musserende':{shape:'Champagne',glass:'Mørk grønn',capsule:'Sølv'},
+ 'Champagne':{shape:'Champagne',glass:'Mørk grønn',capsule:'Gull'},
+ 'Dessert':{shape:'Alsace',glass:'Klar',capsule:'Gull'}
+};
+const shapePath={
+ 'Bordeaux':'M33 10h14v48c0 24 18 20 18 46v98q0 7-6 7H21q-6 0-6-7v-98c0-26 18-22 18-46Z',
+ 'Burgund':'M30 10h20v42c0 20 20 22 20 50v100q0 7-7 7H17q-7 0-7-7V102c0-28 20-30 20-50Z',
+ 'Champagne':'M31 10h18v40c0 18 17 20 17 46v112q0 7-6 7H20q-6 0-6-7V96c0-26 17-28 17-46Z',
+ 'Alsace':'M35 10h10v62c0 18 13 22 13 43v87q0 7-6 7H28q-6 0-6-7v-87c0-21 13-25 13-43Z'
+};
+let design='D',size='auto',page='home',moreTab='stats',filter='Alle',query='',meal='Lam',pick='',modes={};
+let genType='Rød',manualShape='',manualGlass='',manualCapsule='';
 try{pick=localStorage.getItem('wineStudioChoice')||''}catch{console.warn('Lokalt designvalg er ikke tilgjengelig')}
 if(Object.hasOwn(styles,pick))design=pick;
 const money=n=>n.toLocaleString('nb-NO')+' kr';
@@ -269,6 +307,16 @@ const sum=list=>list.reduce((total,w)=>total+w.qty,0);
 const ready=w=>w.status!=='Vent';
 const activeMode=()=>modes[design]||styles[design][2];
 const theme=()=>design+' '+activeMode();
+function bottleStyle(type){
+ const base=bottleDefaults[type]||bottleDefaults['Rød'];
+ const shape=manualShape||base.shape;
+ const glass=manualGlass||base.glass;
+ const capsule=manualCapsule||base.capsule;
+ const glassFill={'Mørk grønn':'#20261a','Grønn':'#5f6e2d','Klar':'#8ca0a4','Rosé':'#b77f91'}[glass];
+ const wineFill={'Rød':'#6d1f2d','Hvit':'#d7c470','Rosé':'#c96f8c','Musserende':'#d9b866','Champagne':'#d4b155','Dessert':'#b77a43'}[type]||'#6d1f2d';
+ const foil={'Burgunder':'#692b2b','Sort':'#292730','Sølv':'#9ea3ab','Gull':'#d0a959','Roségull':'#bb7b85'}[capsule];
+ return {shape,glass,capsule,glassFill,wineFill,foil,path:shapePath[shape]||shapePath.Bordeaux};
+}
 function fit(){
  preview.style.setProperty('--available',Math.max(320,innerHeight-$('#stage').offsetTop-8)+'px');
 }
@@ -297,13 +345,15 @@ function scene(){
  </g></svg>`;
 }
 function bottle(w){
- const path='M33 10h14v48c0 24 18 20 18 46v98q0 7-6 7H21q-6 0-6-7v-98c0-26 18-22 18-46Z';
+ const s=w.style||bottleStyle(w.type);
+ const path=s.path||shapePath.Bordeaux;
  return `<div class="art" style="--tint:${w.tint}"><svg class="bottle" viewBox="0 0 80 224" aria-hidden="true">
- <path d="${path}" fill="${w.type==='Hvit'?'#68702a':'#20261a'}"/>
- <rect x="31" y="9" width="18" height="45" rx="2" fill="${w.foil}"/><rect x="30" y="13" width="20" height="6" rx="1" fill="${w.foil}"/>
+ <path d="${path}" fill="${s.glassFill}"/>
+ <path d="M22 116h36v74H22z" fill="${s.wineFill}" opacity=".28"/>
+ <rect x="31" y="9" width="18" height="45" rx="2" fill="${s.foil}"/><rect x="30" y="13" width="20" height="6" rx="1" fill="${s.foil}"/>
  <path d="M31 23h18M31 47h18" stroke="#e7c18e"/>
  <rect x="15" y="107" width="50" height="66" fill="#fcf2d6"/><rect x="18" y="110" width="44" height="60" fill="none" stroke="${w.foil}" stroke-width=".7"/>
- <g fill="${w.foil}" font-family="Georgia" text-anchor="middle"><text x="40" y="125" font-size="7">${w.year}</text><text x="40" y="146" font-size="20">${w.producer[0]}</text><text x="40" y="159" font-size="5.5">${w.region.toUpperCase()}</text></g>
+ <g fill="${s.foil}" font-family="Georgia" text-anchor="middle"><text x="40" y="125" font-size="7">${w.year}</text><text x="40" y="146" font-size="20">${w.producer[0]}</text><text x="40" y="159" font-size="5.5">${w.region.toUpperCase()}</text></g>
  <path d="${path}" fill="url(#shine)"/><path d="M20 196q20 5 40 0" stroke="#fff" opacity=".19" fill="none"/></svg></div>`;
 }
 function cards(list){
@@ -336,8 +386,45 @@ function matches(){
 }
 function content(){
  if(page==='home')return dashboard();
- if(page==='heart')return `<h1>Favoritter</h1><div class="section"><p class="sub">Dine utvalgte viner i denne demoen.</p></div>${cards(wines.filter(w=>favorites.has(w.id)))}`;
  if(page==='ai')return `<div class="panel"><div class="eyebrow">Sommelier · eksempel</div><h1>Hva står på menyen?</h1><p>Velg en rett for å se et ferdig forslag fra demokjelleren.</p><div class="chips">${['Lam','Fisk','Biff'].map(f=>`<button class="chip" aria-pressed="${meal===f}" data-meal="${f}">${f}</button>`).join('')}</div><p>${{Lam:'Nebbiolo har tanniner som passer til fettet i lammet.',Fisk:'Frisk syre balanserer fisk med smørsaus.',Biff:'Moden Rioja passer til en grillet biff med stekeskorpe.'}[meal]}</p></div><div class="section"><h2>Fra din kjeller</h2></div>${cards(wines.filter(w=>w.food===meal&&ready(w)))}`;
+ if(page==='add'){
+   const style=bottleStyle(genType);
+   const previewWine={...wines[0],name:'Din etikett',producer:'Opplastet',year:2022,type:genType,tint:'#e9d8c6',foil:style.foil,style};
+   return `<h1>Legg til vin</h1><p class="sub">Generer en flaske med etiketten din. Originalbildet beholdes uendret.</p>
+   <div class="split">
+   <div class="panel"><h2>1) Velg vintype</h2><div class="chips">${Object.keys(bottleDefaults).map(type=>`<button class="chip" aria-pressed="${genType===type}" data-type="${type}">${type}</button>`).join('')}</div>
+   <h2>2) Automatisk forslag</h2><p class="kv">Basert på type foreslår vi form, glass og kapsel. Du kan overstyre alt manuelt.</p>
+   <div class="chips">${bottleChoices.shape.map(value=>`<button class="chip" aria-pressed="${style.shape===value}" data-shape="${value}">${value}</button>`).join('')}</div>
+   <div class="chips">${bottleChoices.glass.map(value=>`<button class="chip" aria-pressed="${style.glass===value}" data-glass="${value}">${value}</button>`).join('')}</div>
+   <div class="chips">${bottleChoices.capsule.map(value=>`<button class="chip" aria-pressed="${style.capsule===value}" data-capsule="${value}">${value}</button>`).join('')}</div>
+   <button class="pill" data-resetstyle>Nullstill til auto</button>
+   </div>
+   <div class="panel"><h2>3) Forhåndsvisning</h2><article class="card"><button class="open" data-wine="0">${bottle(previewWine)}<div class="info"><span class="eyebrow">Render · Château V2</span><h3>Etikett på flaske</h3><span class="sub">Form: ${style.shape}</span><span class="sub">Glass: ${style.glass}</span><span class="sub">Kapsel: ${style.capsule}</span><span class="tag">${genType}</span></div></button></article>
+   <p class="kv">Neste steg i appen: rett opp etikettfoto, behold originalen, og lagre begge visninger (original + rendret flaske).</p></div></div>`;
+ }
+ if(page==='more'){
+   const tabButtons=Object.entries(moreTabs).map(([id,label])=>`<button class="chip" aria-pressed="${moreTab===id}" data-more="${id}">${label}</button>`).join('');
+   const typeTotals={'Rød':sum(wines.filter(w=>w.type==='Rød')),'Hvit':sum(wines.filter(w=>w.type==='Hvit')),'Musserende':sum(wines.filter(w=>w.type==='Musserende'))};
+   const entries=[
+    ['21.12.2026','Barolo Riserva 2016','Lammeskank · 93/100'],
+    ['12.12.2026','Chablis Premier Cru 2022','Kveite i smørsaus · 91/100'],
+    ['03.12.2026','Rioja Reserva 2018','Entrecôte · 90/100']
+   ];
+   const rackSlots={A1:'Brut',A2:'Chablis',A4:'Riesling',B4:'Barolo',C3:'Rioja',D1:'Brunello'};
+   const body={
+    stats:`<div class="split"><div class="panel"><h2>Samling nå</h2>${stats()}<p class="kv">Gjennomsnittspris: ${money(Math.round(wines.reduce((t,w)=>t+w.price*w.qty,0)/sum(wines)))}</p></div>
+    <div class="panel"><h2>Fordeling per type</h2><div class="bars">${Object.entries(typeTotals).map(([name,total])=>`<div class="barRow"><span>${name}</span><div class="bar"><i style="width:${Math.round(total/sum(wines)*100)}%"></i></div><b>${total}</b></div>`).join('')}</div></div></div>`,
+    rack:`<div class="panel"><h2>Vinstativ</h2><p class="kv">Demo av plassering i skap A-D og kolonne 1-6.</p><div class="rack">${'ABCD'.split('').flatMap(row=>[1,2,3,4,5,6].map(col=>{const key=row+col;const label=rackSlots[key]||'Ledig';return `<div class="rackSlot"><b>${key}</b><span>${label}</span></div>`;})).join('')}</div></div>`,
+    journal:`<div class="panel"><h2>Smaksdagbok</h2><div class="journal">${entries.map(([date,wine,note])=>`<article class="entry"><div class="pair"><span class="tag">${date}</span><h3>${wine}</h3></div><p>${note}</p></article>`).join('')}</div></div>`,
+    favorites:`<div class="section"><h2>Favoritter</h2></div>${cards(wines.filter(w=>favorites.has(w.id)))}`,
+    settings:`<div class="panel"><h2>Innstillinger</h2><div class="journal">
+    <article class="entry"><div class="pair"><h3>Designvalg</h3><span class="kv">${styles[design][0]}</span></div><p>Lagres lokalt i nettleseren.</p></article>
+    <article class="entry"><div class="pair"><h3>Flaskegenerering</h3><span class="kv">Aktiv i demo</span></div><p>Original etikett beholdes + rendret flaskevisning.</p></article>
+    <article class="entry"><div class="pair"><h3>Språk</h3><span class="kv">Norsk</span></div><p>Château V2 bruker norske tekster i hele grensesnittet.</p></article>
+    </div></div>`
+   }[moreTab];
+   return `<h1>Mer</h1><div class="chips">${tabButtons}</div>${body}`;
+ }
  return `<h1>Min kjeller</h1><label class="search">${icon('find')}<input type="search" aria-label="Søk i kjelleren" placeholder="Søk etter vin, årgang eller hylle"></label>
  <div class="chips">${['Alle','Drikkeklare','Drikk snart','Rød','Hvit','Musserende'].map(f=>`<button class="chip" aria-pressed="${filter===f}" data-filter="${f}">${f}</button>`).join('')}</div><div id="results">${cards(matches())}</div>`;
 }
@@ -347,7 +434,7 @@ function render(){
  app.innerHTML=`<header><button class="brand" data-go="home">${icon('glass')}Min Vinkjeller</button>
  <nav aria-label="Hovedmeny">${Object.entries(sections).map(([id,label])=>`<button data-go="${id}" aria-current="${page===id}">${icon(id)}${label}</button>`).join('')}</nav>
  <div class="actions"><button class="circle" id="mode" aria-label="Bytt mellom lys og mørk visning">${icon(activeMode()==='dark'?'sun':'moon')}</button><span class="avatar">M</span></div></header>
- <main>${content()}<div class="note">Designforslag ${design} · Fiktive viner · Ingen tilkobling til databasen</div></main>`;
+ <main>${content()}<div class="note">Château V2 showroom · Fiktive viner · Ingen tilkobling til databasen</div></main>`;
  if($('.search input'))$('.search input').value=query;
  studio();
 }
@@ -370,7 +457,6 @@ document.addEventListener('click',event=>{
    studio();return;
  }
  if('wine'in d)return show(wines[+d.wine]);
- if(d.go==='add')return show(wines[1],true);
  if('fav'in d){
    const id=+d.fav;
    if(favorites.has(id))favorites.delete(id);else favorites.add(id);
@@ -379,9 +465,17 @@ document.addEventListener('click',event=>{
  else if(d.size){size=d.size;$('#stage').scrollLeft=0}
  else if(button.id==='mode')modes[design]=activeMode()==='dark'?'light':'dark';
  else if(d.meal)meal=d.meal;
+ else if(d.type){genType=d.type}
+ else if(d.more){moreTab=d.more}
+ else if(d.shape){manualShape=d.shape}
+ else if(d.glass){manualGlass=d.glass}
+ else if(d.capsule){manualCapsule=d.capsule}
+ else if('resetstyle'in d){manualShape='';manualGlass='';manualCapsule=''}
  else if(d.go||d.filter){
    if(page!=='cellar'||d.go)query='';
-   filter=d.filter||'Alle';page=d.go||'cellar';app.scrollTop=0;
+   filter=d.filter||'Alle';page=d.go||'cellar';
+   if(d.go==='more')moreTab='stats';
+   app.scrollTop=0;
  }
  render();
 });
