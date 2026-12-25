@@ -52,6 +52,13 @@ export interface Wine {
   sweetness?: number;
   rating: number;
   notes?: string;
+  favourite?: boolean;
+}
+
+export interface AuthUser {
+  id: number;
+  email: string;
+  displayName: string;
 }
 
 export interface JournalEntry {

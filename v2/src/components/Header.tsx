@@ -11,8 +11,9 @@ const NAV: [Page, string, IconName][] = [
 ];
 
 export function Header() {
-  const { page, go, activeMode, toggleTheme } = useApp();
+  const { page, go, activeMode, toggleTheme, user } = useApp();
   const dark = activeMode === 'dark';
+  const initial = (user?.displayName || user?.email || 'M')[0].toUpperCase();
 
   return (
     <header>
@@ -43,7 +44,9 @@ export function Header() {
         >
           <Icon name={dark ? 'sun' : 'moon'} />
         </button>
-        <span className="avatar">M</span>
+        <span className="avatar" title={user?.email}>
+          {initial}
+        </span>
       </div>
     </header>
   );

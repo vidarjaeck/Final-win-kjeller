@@ -6,7 +6,8 @@ import { WineCards } from '../components/WineCards';
 const FILTERS = ['Alle', 'Drikkeklare', 'Drikk snart', 'Rød', 'Hvit', 'Musserende'];
 
 export function CellarPage() {
-  const { wines, filter, geoFilter, query, applyFilter, applyGeoFilter, setQuery } = useApp();
+  const { wines, filter, geoFilter, query, applyFilter, applyGeoFilter, setQuery, seedDemo } =
+    useApp();
 
   const terms = query.toLowerCase().trim().split(/\s+/);
   const filtered = wines.filter((w) => {
@@ -55,7 +56,19 @@ export function CellarPage() {
           </button>
         )}
       </div>
-      <WineCards list={filtered} />
+      {wines.length === 0 ? (
+        <div className="panel">
+          <h2>Kjelleren er tom</h2>
+          <p className="kv" style={{ margin: '8px 0 14px' }}>
+            Legg til din første vin, eller fyll kjelleren med eksempelviner for å utforske appen.
+          </p>
+          <button className="primary" onClick={() => void seedDemo()}>
+            Fyll med eksempelviner
+          </button>
+        </div>
+      ) : (
+        <WineCards list={filtered} />
+      )}
     </>
   );
 }

@@ -8,7 +8,7 @@ const THEMES: [ThemeMode, string][] = [
 ];
 
 export function SettingsTab() {
-  const { settings, updateSettings, resetSettings } = useApp();
+  const { settings, updateSettings, resetSettings, user, logout } = useApp();
 
   const toggle = (key: 'notifyDrink' | 'notifySoon' | 'autoBottle' | 'compact') => {
     updateSettings({ [key]: !settings[key] } as Partial<Settings>);
@@ -169,13 +169,22 @@ export function SettingsTab() {
       </div>
 
       <div className="setCard">
-        <h3>Dine data</h3>
+        <h3>Konto og data</h3>
         <div className="setRow">
           <span>
-            <strong>Nåværende økt</strong>
-            <small>All data lagres i nettleserens minne til du lukker fanen</small>
+            <strong>Innlogget som</strong>
+            <small>{user?.email}</small>
           </span>
-          <strong>Demo</strong>
+          <button className="pill" onClick={() => void logout()}>
+            Logg ut
+          </button>
+        </div>
+        <div className="setRow">
+          <span>
+            <strong>Lagring</strong>
+            <small>Viner, dagbok og innstillinger lagres på din egen server</small>
+          </span>
+          <strong>SQLite</strong>
         </div>
         <div className="setRow">
           <span>

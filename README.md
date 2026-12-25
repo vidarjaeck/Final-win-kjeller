@@ -80,12 +80,51 @@ npm run preview  # serve the production build
 
 Structure:
 
-- `src/data/wines.ts` – demo wines, defaults and bottle shape data
+- `src/api.ts` – HTTP client for the self-hosted API
+- `src/data/wines.ts` – defaults and bottle shape data
 - `src/lib/` – bottle style resolution, formatting and demo sommelier rules
-- `src/store.tsx` – app state (wines, favourites, journal, chat, settings, UI)
-- `src/components/` – Header, Bottle, Scene, WineCards, WineDetail, icons
-- `src/pages/` – Home, Cellar, Add, Sommelier, More + tabs (Statistik, Vinstativ,
+- `src/store.tsx` – app state (auth, wines, favourites, journal, chat, settings, UI)
+- `src/components/` – AuthScreen, Header, Bottle, Scene, WineCards, WineDetail, icons
+- `src/pages/` – Home, Cellar, Add, Sommelier, More + tabs (Statistikk, Vinstativ,
   Smaksdagbok, Favoritter, Innstillinger)
+- `server/` – Node.js + TypeScript API with SQLite (see below)
 
-Still demo data (in-memory wines and journal, localStorage for settings);
-database, auth and real AI/label processing come in the next steps.
+### Backend — self-hosted Node.js API + SQLite
+
+The API lives in [`v2/server`](./v2/server) and uses Node.js's built-in SQLite
+(`node:sqlite`), so there are no native dependencies.
+
+- Local email + password accounts (scrypt hashing) with HttpOnly session cookies
+- Per-user wines, favourites, journal entries, chat history and settings
+- Atomic "Åpne en flaske" endpoint: decrements stock and logs a journal entry
+- `POST /api/demo/seed` fills an empty account with example wines
+- Automated API tests in `v2/server/test`
+
+Development (two terminals):
+
+```bash
+# terminal 1 – API on http://localhost:8787
+cd v2/server
+npm install
+npm run dev
+
+# terminal 2 – frontend on http://localhost:5173 (proxies /api to the API)
+cd v2
+npm install
+npm run dev
+```
+
+Production-style run on one port (API serves the built frontend):
+
+```bash
+cd v2 && npm run build
+cd server && npm start     # npm install first if needed; open http://localhost:8787
+```
+
+Environment variables: `PORT` (default 8787), `DB_PATH` (default
+`v2/server/data/wine.db`, git-ignored), `NODE_ENV=production` adds the `Secure`
+cookie flag for HTTPS. Back up the database by copying the `wine.db` file.
+
+Still demo: label "analysis" cycles deterministic wine types, and the sommelier
+uses a local rule-based reply. Real label processing and AI come in later steps.
+The SQLite schema is simple and can be ported to PostgreSQL for deployment.
