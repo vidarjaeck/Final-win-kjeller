@@ -44,3 +44,11 @@ options, and links to wine details). No external AI is called.
 The Vinstativ tab under "Mer" shows the A-D × 1-6 rack from each wine's shelf slot.
 Click a bottle to open details; "Flytt en vin" lets you select a wine and move or
 swap it to another slot, updating the wine's location immediately. State is in-memory.
+
+### Statistics dashboard (showroom prototype)
+
+Under "Mer → Statistikk": KPI tiles (value, bottles, unique wines, average price,
+average rating, bottles opened), type donut with a share bar list, **Per land** and
+**Per region** breakdowns (click a row to filter the cellar, with a removable chip),
+a five-year drinking-window forecast, top producers and vintage distribution.
+Computed live from the in-memory demo wines.
