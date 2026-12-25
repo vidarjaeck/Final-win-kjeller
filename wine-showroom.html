@@ -151,6 +151,36 @@ button.distRow:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
 .topRow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .topRow .rank{width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
 .topRow b{font-variant-numeric:tabular-nums}
+.jForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.jForm .full{grid-column:1/-1}
+.jForm select,.jForm textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 13px;font:inherit;font-size:15px;color:inherit;width:100%}
+.jForm textarea{min-height:84px;resize:vertical}
+.jForm input{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:15px}
+.jStars{display:flex;gap:4px}
+.jStars button{font-size:26px;line-height:1;color:var(--line);min-height:40px;padding:0 3px}
+.jStars button.on{color:var(--accent)}
+.entryHead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.entryMeta{font-size:12px;color:var(--muted);margin-top:4px}
+.entryStars{color:var(--accent);letter-spacing:2px;font-size:14px}
+.entryNote{margin-top:8px;font-size:14px;line-height:1.5}
+.setGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}
+.setCard{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--surface);display:grid;gap:10px;align-content:start}
+.setCard h3{font-size:21px}
+.setRow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.setRow:last-child{border-bottom:none}
+.setRow strong{font-weight:600}
+.setRow small{display:block;font-size:12px}
+.seg{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{padding:6px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.toggle{position:relative;width:46px;height:26px;border-radius:20px;background:var(--line);flex:none;transition:background .15s}
+.toggle:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.toggle[aria-pressed=true]{background:var(--accent)}
+.toggle[aria-pressed=true]:after{transform:translateX(20px)}
+.danger{color:#b3303a}
+.compact .card{min-height:0}
+.compact .info{padding:14px 12px;gap:3px}
+.compact .bottle{height:140px}
 .journal{display:grid;gap:10px}
 .entry{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .entry .pair{justify-content:flex-start;gap:10px}
@@ -324,6 +354,7 @@ dialog .bottle{height:215px}
   .kpiRow{grid-template-columns:repeat(2,minmax(0,1fr))}
   .distRow{grid-template-columns:minmax(82px,1.2fr) minmax(36px,1.2fr) auto 38px;gap:7px;font-size:12px}
   .forecast{height:130px;gap:8px}
+  .jForm,.setGrid{grid-template-columns:1fr}
   .donutWrap{flex-direction:column;align-items:stretch;gap:12px}
   .donut{align-self:center;width:124px}
   .dLegend{min-width:0;width:100%}
@@ -402,12 +433,18 @@ const wineProfiles=[
 wines.forEach((w,i)=>Object.assign(w,wineProfiles[i]));
 const favorites=new Set([0,3]);
 let journal=[
- {date:'21.12.2026',wine:'Barolo Riserva 2016',note:'Lammeskank · 93/100'},
- {date:'12.12.2026',wine:'Chablis Premier Cru 2022',note:'Kveite i smørsaus · 91/100'},
- {date:'03.12.2026',wine:'Rioja Reserva 2018',note:'Entrecôte · 90/100'}
+ {id:1,date:'03.12.2026',wineId:2,wine:'Rioja Reserva 2018',rating:90,pairing:'Entrecôte',notes:'Røde bær og vanilje fra eik.',occasion:'Middag med venner'},
+ {id:2,date:'12.12.2026',wineId:1,wine:'Chablis Premier Cru 2022',rating:91,pairing:'Kveite i smørsaus',notes:'Mineraler, sitrus og lett salt finish.',occasion:'Fredagsmiddag'},
+ {id:3,date:'21.12.2026',wineId:0,wine:'Barolo Riserva 2016',rating:93,pairing:'Lammeskank',notes:'Tjære og kirsebær, åpnet seg etter en time.',occasion:'Familieselskap'}
 ];
+let nextJournalId=4;
 let detailWineId=0,detailView='bottle',labelZoom=false;
 let chat=[],rackMoveId=null,rackPicking=false,geoFilter='';
+let journalForm={wineId:'0',date:new Date().toISOString().slice(0,10),rating:0,pairing:'',notes:'',occasion:''};
+let journalError='';
+let settings={theme:'auto',language:'nb',notifyDrink:true,notifySoon:true,autoBottle:true,compact:false};
+try{const s=JSON.parse(localStorage.getItem('wineStudioSettings')||'null');if(s&&typeof s==='object')settings=Object.assign(settings,s);}catch(_){}
+function saveSettings(){try{localStorage.setItem('wineStudioSettings',JSON.stringify(settings));}catch(_){}}
 const devices={auto:'Auto',phone:'Mobil',tablet:'Nettbrett',desktop:'Web'};
 const sections={home:'Hjem',cellar:'Kjeller',add:'Legg til',ai:'Sommelier',more:'Mer'};
 const moreTabs={stats:'Statistikk',rack:'Vinstativ',journal:'Smaksdagbok',favorites:'Favoritter',settings:'Innstillinger'};
@@ -440,7 +477,7 @@ if(Object.hasOwn(styles,pick))design=pick;
 const money=n=>n.toLocaleString('nb-NO')+' kr';
 const sum=list=>list.reduce((total,w)=>total+w.qty,0);
 const ready=w=>w.status!=='Vent'&&w.qty>0;
-const activeMode=()=>modes[design]||styles[design][2];
+const activeMode=()=>settings.theme==='dark'?'dark':settings.theme==='light'?'light':(modes[design]||styles[design][2]);
 const theme=()=>design+' '+activeMode();
 function bottleStyle(type){
  const base=bottleDefaults[type]||bottleDefaults['Rød'];
@@ -641,6 +678,79 @@ function addChat(text){
  const log=$('#chatLog');if(log)log.scrollTop=log.scrollHeight;
  const inp=$('#chatInput');if(inp)inp.focus();
 }
+function resetJournalForm(){
+ journalForm={wineId:String(wines[0]?wines[0].id:0),date:new Date().toISOString().slice(0,10),rating:0,pairing:'',notes:'',occasion:''};
+ journalError='';
+}
+function saveJournalEntry(){
+ const wine=byId(+journalForm.wineId);
+ if(!wine){journalError='Velg en vin.';render();return}
+ if(!journalForm.rating){journalError='Gi en vurdering fra 1 til 5 stjerner.';render();return}
+ const d=new Date(journalForm.date||Date.now());
+ const date=isNaN(d)?new Date().toLocaleDateString('nb-NO'):d.toLocaleDateString('nb-NO');
+ journal.unshift({id:nextJournalId++,date,wineId:wine.id,wine:wine.name+' '+wine.year,rating:journalForm.rating*20,pairing:String(journalForm.pairing||'').trim().replace(/[<>]/g,''),notes:String(journalForm.notes||'').trim().replace(/[<>]/g,''),occasion:String(journalForm.occasion||'').trim().replace(/[<>]/g,'')});
+ resetJournalForm();
+ render();
+ const log=$('#journalLog');if(log)log.scrollIntoView({block:'nearest'});
+}
+function journalPage(){
+ const stars=[1,2,3,4,5].map(n=>`<button type="button" data-jrate="${n}" class="${n<=journalForm.rating?'on':''}" aria-label="${n} av 5 stjerner">★</button>`).join('');
+ const entries=journal.slice().sort((a,b)=>b.id-a.id);
+ return `<div class="split">
+  <div class="panel"><h2>Ny smaksopplevelse</h2><p class="kv" style="margin:6px 0 0">Logg en vin du nettopp har smakt. Alt er valgfritt utenom vin og stjerner.</p>
+   <div class="jForm">
+    <label class="field full"><span>Vin</span><select data-jfield="wineId">${wines.map(w=>`<option value="${w.id}" ${String(w.id)===String(journalForm.wineId)?'selected':''}>${esc(w.name)} ${w.year}${w.qty<=0?' (utsolgt)':''}</option>`).join('')}</select></label>
+    <label class="field"><span>Dato</span><input type="date" data-jfield="date" value="${esc(journalForm.date)}"></label>
+    <div class="field"><span>Vurdering *</span><div class="jStars" role="group" aria-label="Vurdering">${stars}</div></div>
+    <label class="field"><span>Passer til</span><input data-jfield="pairing" value="${esc(journalForm.pairing)}" placeholder="f.eks. Lammeskank"></label>
+    <label class="field"><span>Anledning</span><input data-jfield="occasion" value="${esc(journalForm.occasion)}" placeholder="f.eks. Middag med venner"></label>
+    <label class="field full"><span>Smaksnotater</span><textarea data-jfield="notes" placeholder="Aroma, smak, finish...">${esc(journalForm.notes)}</textarea></label>
+   </div>
+   ${journalError?`<p class="tag" role="alert" style="margin-top:10px">${esc(journalError)}</p>`:''}
+   <button class="primary" data-savejournal style="margin-top:12px">${icon('check')}Lagre i smaksdagboken</button>
+  </div>
+  <div class="panel" id="journalLog"><div class="rackHead"><h2>Smaksdagbok</h2><span class="kv">${journal.length} oppføringer</span></div>
+   ${entries.length?`<div class="journal" style="margin-top:10px">${entries.map(e=>`<article class="entry">
+     <div class="entryHead"><div><span class="tag">${esc(e.date)}</span>${e.wineId!=null&&byId(e.wineId)?`<button class="link" data-wine="${e.wineId}" style="display:inline-flex;padding:0;margin-left:8px;min-height:0">${esc(e.wine)}</button>`:`<h3 style="display:inline;margin-left:8px;font-size:18px">${esc(e.wine)}</h3>`}</div><span class="entryStars" aria-label="${Math.round((e.rating||0)/20)} av 5 stjerner">${'★'.repeat(Math.round((e.rating||0)/20))}${'☆'.repeat(5-Math.round((e.rating||0)/20))} <small style="color:var(--muted);letter-spacing:0">${e.rating||0}/100</small></span></div>
+     <div class="entryMeta">${e.pairing?'Passer til: '+esc(e.pairing):''}${e.pairing&&e.occasion?' · ':''}${e.occasion?esc(e.occasion):''}</div>
+     ${e.notes?`<p class="entryNote">${esc(e.notes)}</p>`:''}
+   </article>`).join('')}</div>`:'<p class="kv" style="margin-top:10px">Ingen oppføringer ennå.</p>'}
+  </div>
+ </div>`;
+}
+function settingsPage(){
+ const themeBtn=(v,l)=>`<button data-theme="${v}" aria-pressed="${settings.theme===v}">${l}</button>`;
+ const langBtn=(v,l)=>`<button data-lang="${v}" aria-pressed="${settings.language===v}">${l}</button>`;
+ return `<div class="setGrid">
+  <div class="setCard"><h3>Utseende</h3>
+   <div class="setRow"><span><strong>Tema</strong><small>Auto følger designet du velger i toppen</small></span><div class="seg">${themeBtn('auto','Auto')}${themeBtn('light','Lys')}${themeBtn('dark','Mørk')}</div></div>
+   <div class="setRow"><span><strong>Aktuelt design</strong><small>Bytt i designstudioet øverst</small></span><strong>${styles[design][0]}</strong></div>
+   <div class="setRow"><span><strong>Kompakte vin kort</strong><small>Mindre vinlister i kjelleren</small></span><button class="toggle" data-toggle="compact" aria-pressed="${settings.compact}" aria-label="Kompakte vin kort"></button></div>
+  </div>
+  <div class="setCard"><h3>Språk og enheter</h3>
+   <div class="setRow"><span><strong>Språk</strong><small>Flere språk kommer i den ekte appen</small></span><div class="seg">${langBtn('nb','Norsk')}${langBtn('en','English')}</div></div>
+   <div class="setRow"><span><strong>Valuta</strong></span><strong>NOK</strong></div>
+   <div class="setRow"><span><strong>Volum</strong></span><strong>0,75 L / ml</strong></div>
+  </div>
+  <div class="setCard"><h3>Varsler</h3>
+   <div class="setRow"><span><strong>Drikkeklare viner</strong><small>Varsel når en vin er klar til å drikkes</small></span><button class="toggle" data-toggle="notifyDrink" aria-pressed="${settings.notifyDrink}" aria-label="Drikkeklare viner"></button></div>
+   <div class="setRow"><span><strong>Drikkevindu snart slutt</strong><small>Varsel 12 måneder før vinduet stenger</small></span><button class="toggle" data-toggle="notifySoon" aria-pressed="${settings.notifySoon}" aria-label="Drikkevindu snart slutt"></button></div>
+  </div>
+  <div class="setCard"><h3>Flaskegenerering</h3>
+   <div class="setRow"><span><strong>Generer flaske automatisk</strong><small>Legger etikettfotoet på en foreslått flaske</small></span><button class="toggle" data-toggle="autoBottle" aria-pressed="${settings.autoBottle}" aria-label="Generer flaske automatisk"></button></div>
+   <div class="setRow"><span><strong>Behold originalbilde</strong><small>Alltid tilgjengelig for zoom</small></span><strong>Alltid</strong></div>
+   <div class="setRow"><span><strong>AI-etikettanalyse</strong><small>Demo – ekte analyse i senere versjon</small></span><strong>Demo</strong></div>
+  </div>
+  <div class="setCard"><h3>Deling og samarbeid</h3>
+   <div class="setRow"><span><strong>Del kjelleren</strong><small>Lesetilgang for familie og venner</small></span><button class="pill" data-share-demo>Kommer snart</button></div>
+   <div class="setRow"><span><strong>Eksport / import</strong><small>CSV og JSON – kommer i produksjonsappen</small></span><strong>Planlagt</strong></div>
+  </div>
+  <div class="setCard"><h3>Dine data</h3>
+   <div class="setRow"><span><strong>Nåværende økt</strong><small>All data lagres i nettleserens minne til du lukker fanen</small></span><strong>Demo</strong></div>
+   <div class="setRow"><span><strong>Tilbakestill innstillinger</strong></span><button class="pill danger" data-reset-settings>Nullstill</button></div>
+  </div>
+ </div>`;
+}
 function sommelierPage(){
  const quick=['Hva passer til lam?','Anbefal noe til fisk','Hva er drikkeklart nå?','Har du noe med bobler?','Noe godt under 300 kr'];
  const log=chat.length?chat.map(m=>`<div class="msg ${m.role==='user'?'user':'ai'}">${esc(m.text)}${m.ids&&m.ids.length?`<div class="chips">${m.ids.map(id=>{const w=byId(id);return w?`<button class="chip" data-wine="${w.id}">${esc(w.name)} ${w.year}</button>`:'';}).join('')}</div>`:''}</div>`).join('')
@@ -675,13 +785,9 @@ function content(){
    const body={
     stats:statsDashboard(),
     rack:rackPanel,
-    journal:`<div class="panel"><h2>Smaksdagbok</h2><div class="journal">${journal.map(e=>`<article class="entry"><div class="pair"><span class="tag">${e.date}</span><h3>${e.wine}</h3></div><p>${e.note}</p></article>`).join('')}</div></div>`,
+    journal:journalPage(),
     favorites:`<div class="section"><h2>Favoritter</h2></div>${cards(wines.filter(w=>favorites.has(w.id)))}`,
-    settings:`<div class="panel"><h2>Innstillinger</h2><div class="journal">
-    <article class="entry"><div class="pair"><h3>Designvalg</h3><span class="kv">${styles[design][0]}</span></div><p>Lagres lokalt i nettleseren.</p></article>
-    <article class="entry"><div class="pair"><h3>Flaskegenerering</h3><span class="kv">Aktiv i demo</span></div><p>Original etikett beholdes + rendret flaskevisning.</p></article>
-    <article class="entry"><div class="pair"><h3>Språk</h3><span class="kv">Norsk</span></div><p>Château V2 bruker norske tekster i hele grensesnittet.</p></article>
-    </div></div>`
+    settings:settingsPage()
    }[moreTab];
    return `<h1>Mer</h1><div class="chips">${tabButtons}</div>${body}`;
  }
@@ -690,7 +796,7 @@ function content(){
 }
 function render(){
  preview.dataset.size=size;
- app.className=theme();
+ app.className=theme()+(settings.compact?' compact':'');
  app.innerHTML=`<header><button class="brand" data-go="home">${icon('glass')}Min Vinkjeller</button>
  <nav aria-label="Hovedmeny">${Object.entries(sections).map(([id,label])=>`<button data-go="${id}" aria-current="${page===id}">${icon(id)}${label}</button>`).join('')}</nav>
  <div class="actions"><button class="circle" id="mode" aria-label="Bytt mellom lys og mørk visning">${icon(activeMode()==='dark'?'sun':'moon')}</button><span class="avatar">M</span></div></header>
@@ -767,7 +873,14 @@ document.addEventListener('click',event=>{
  if('zoom'in d){labelZoom=!labelZoom;show(byId(detailWineId));return}
  if('rate'in d){const w=byId(detailWineId);w.rating=(+d.rate)*20;show(w);render();return}
  if('qty'in d){const w=byId(detailWineId);w.qty=Math.max(0,w.qty+(+d.qty));if(w.qty===0)w.status='Utsolgt';show(w);render();return}
- if('openb'in d){const w=byId(+d.openb);if(!w||w.qty<=0)return;w.qty-=1;if(w.qty===0)w.status='Utsolgt';journal.unshift({date:new Date().toLocaleDateString('nb-NO'),wine:w.name+' '+w.year,note:'Åpnet en flaske · '+(w.rating||0)+'/100'});render();show(w,'Åpnet en flaske. Loggført i smaksdagboken.');return}
+ if('openb'in d){const w=byId(+d.openb);if(!w||w.qty<=0)return;w.qty-=1;if(w.qty===0)w.status='Utsolgt';journal.unshift({id:nextJournalId++,date:new Date().toLocaleDateString('nb-NO'),wineId:w.id,wine:w.name+' '+w.year,rating:w.rating||0,pairing:w.food||'',notes:'Åpnet en flaske.',occasion:''});render();show(w,'Åpnet en flaske. Loggført i smaksdagboken.');return}
+ if('jrate'in d){journalForm.rating=+d.jrate;journalError='';render();return}
+ if('savejournal'in d){saveJournalEntry();return}
+ if('theme'in d){settings.theme=d.theme;modes={};saveSettings();render();return}
+ if('lang'in d){settings.language=d.lang;saveSettings();render();return}
+ if('toggle'in d){settings[d.toggle]=!settings[d.toggle];saveSettings();render();return}
+ if('resetSettings'in d){settings={theme:'auto',language:'nb',notifyDrink:true,notifySoon:true,autoBottle:true,compact:false};modes={};saveSettings();render();return}
+ if('shareDemo'in d){return}
  if(button.id==='chatSend')return;
  if('prompt'in d){addChat(d.prompt);return}
  if('geo'in d){geoFilter=d.geo||'';page='cellar';filter='Alle';query='';if(modal.open)modal.close();app.scrollTop=0;render();return}
@@ -783,7 +896,7 @@ document.addEventListener('click',event=>{
    if(modal.open){const w=byId(id);if(w)show(w)}
  }else if(d.design)design=d.design;
  else if(d.size){size=d.size;$('#stage').scrollLeft=0}
- else if(button.id==='mode')modes[design]=activeMode()==='dark'?'light':'dark';
+ else if(button.id==='mode'){settings.theme=activeMode()==='dark'?'light':'dark';saveSettings()}
  else if(d.meal)meal=d.meal;
  else if(d.type){genType=d.type}
  else if(d.more){moreTab=d.more}
@@ -805,6 +918,11 @@ document.addEventListener('input',event=>{
  const el=event.target;
  if(el.type==='search'){query=el.value;$('#results').innerHTML=cards(matches());return}
  if(el.dataset&&el.dataset.field){addForm[el.dataset.field]=el.value;if(addError)addError=''}
+ if(el.dataset&&el.dataset.jfield){journalForm[el.dataset.jfield]=el.value;if(journalError)journalError=''}
+});
+document.addEventListener('change',event=>{
+ const el=event.target;
+ if(el&&el.dataset&&el.dataset.jfield)journalForm[el.dataset.jfield]=el.value;
 });
 document.addEventListener('submit',event=>{
  if(event.target.id!=='chatForm')return;

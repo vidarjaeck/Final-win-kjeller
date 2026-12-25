@@ -52,3 +52,14 @@ average rating, bottles opened), type donut with a share bar list, **Per land** 
 **Per region** breakdowns (click a row to filter the cellar, with a removable chip),
 a five-year drinking-window forecast, top producers and vintage distribution.
 Computed live from the in-memory demo wines.
+
+### Tasting journal and settings (showroom prototype)
+
+"Mer → Smaksdagbok" has a form to log a tasting (wine, date, 1-5 stars required,
+food pairing, occasion, notes) and a chronological list of entries; entries link back
+to the wine, and opening a bottle from wine details adds an entry automatically.
+
+"Mer → Innstillinger" includes theme (auto/light/dark), compact wine cards,
+language selector (visual only for English), notification and bottle-generation
+toggles, sharing/export placeholders and "Nullstill innstillinger". Settings are
+saved in localStorage.
