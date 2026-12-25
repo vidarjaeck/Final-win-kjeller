@@ -34,3 +34,13 @@ unchanged), simulated demo analysis proposing a wine type, bottle shape/glass/ca
 suggestions with manual overrides, live label-on-bottle preview, stock details, and
 saving to the in-memory cellar. Saved wines open in the details view with the uploaded
 label shown as the original photo.
+
+### Sommelier and Vinstativ (showroom prototype)
+
+The Sommelier tab is a chat with quick prompts and a local rule-based demo reply
+(pairs wine food keywords with in-stock wines, suggests ready-to-drink and cheaper
+options, and links to wine details). No external AI is called.
+
+The Vinstativ tab under "Mer" shows the A-D × 1-6 rack from each wine's shelf slot.
+Click a bottle to open details; "Flytt en vin" lets you select a wine and move or
+swap it to another slot, updating the wine's location immediately. State is in-memory.

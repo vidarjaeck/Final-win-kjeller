@@ -102,9 +102,26 @@ input::placeholder{color:var(--muted)}
 .bar{height:8px;border-radius:20px;background:color-mix(in srgb,var(--accent) 18%,transparent)}
 .bar i{display:block;height:100%;border-radius:20px;background:var(--accent)}
 .rack{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-.rackSlot{border:1px solid var(--line);border-radius:10px;padding:8px;min-height:72px;background:var(--surface)}
-.rackSlot b{display:block;font-size:12px;color:var(--muted)}
-.rackSlot span{font-size:11px;display:block;margin-top:3px}
+.rackHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.rackSlot{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:1px solid var(--line);border-radius:10px;padding:10px;min-height:86px;background:var(--surface);font-size:12px}
+.rackSlot b{display:block;font-size:11px;letter-spacing:.08em;color:var(--muted)}
+.rackSlot strong{font-size:12px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rackSlot small{font-size:11px;color:var(--muted)}
+.rackSlot.filled{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
+.rackSlot.selected{outline:3px solid var(--accent);outline-offset:1px}
+.rackSlot.empty{border-style:dashed;justify-content:center}
+.rackSlot.empty:not(.selected):hover{border-color:var(--accent)}
+.rackHelp{font-size:13px;line-height:1.5;color:var(--muted);margin-top:12px}
+.chatBox{display:flex;flex-direction:column;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--round);padding:18px}
+.chatLog{display:flex;flex-direction:column;gap:10px;min-height:180px;max-height:400px;overflow:auto;padding:4px 2px}
+.msg{max-width:88%;padding:11px 14px;border-radius:16px;font-size:14px;line-height:1.55;white-space:pre-line}
+.msg.user{align-self:flex-end;background:var(--accent);color:var(--on);border-bottom-right-radius:4px}
+.msg.ai{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg .chips{margin:10px 0 0}
+.chatQuick{display:flex;gap:8px;flex-wrap:wrap}
+.chatForm{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:12px}
+.chatForm input{background:var(--bg);border:1px solid var(--line);border-radius:24px;padding:12px 16px;font-size:15px}
+.chatForm .primary{flex:none}
 .journal{display:grid;gap:10px}
 .entry{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .entry .pair{justify-content:flex-start;gap:10px}
@@ -353,6 +370,7 @@ let journal=[
  {date:'03.12.2026',wine:'Rioja Reserva 2018',note:'Entrecôte · 90/100'}
 ];
 let detailWineId=0,detailView='bottle',labelZoom=false;
+let chat=[],rackMoveId=null,rackPicking=false;
 const devices={auto:'Auto',phone:'Mobil',tablet:'Nettbrett',desktop:'Web'};
 const sections={home:'Hjem',cellar:'Kjeller',add:'Legg til',ai:'Sommelier',more:'Mer'};
 const moreTabs={stats:'Statistikk',rack:'Vinstativ',journal:'Smaksdagbok',favorites:'Favoritter',settings:'Innstillinger'};
@@ -525,18 +543,69 @@ function addPage(){
   </div>
  </div>`;
 }
+function sommelierReply(text){
+ const t=text.toLowerCase();
+ const stock=wines.filter(w=>w.qty>0);
+ const rdy=stock.filter(ready).sort((a,b)=>(b.rating||0)-(a.rating||0));
+ const byRating=list=>list.slice().sort((a,b)=>(b.rating||0)-(a.rating||0));
+ let pool=[],why='';
+ const foodMap={lam:'Lam',biff:'Biff',okse:'Biff',fisk:'Fisk',skalldyr:'Fisk',kalkun:'Fisk',kylling:'Fisk'};
+ for(const k in foodMap){if(t.includes(k)){const m=stock.filter(w=>w.food===foodMap[k]&&ready(w));if(m.length){pool=pool.concat(byRating(m));why=' til '+foodMap[k].toLowerCase();break}}}
+ if(!pool.length&&/(hvit|chardonnay|riesling|mineral)/.test(t)){pool=byRating(stock.filter(w=>w.type==='Hvit'&&ready(w)));why=' av hvittype';}
+ if(!pool.length&&/(rød|nebbiolo|sangiovese|tempranillo|kraftig)/.test(t)){pool=byRating(stock.filter(w=>w.type==='Rød'&&ready(w)));why=' av rødtype';}
+ if(!pool.length&&/(bobl|musser|champagne|aperitiff|feiring)/.test(t)){pool=byRating(stock.filter(w=>w.type==='Musserende'&&ready(w)));why=' med bobler';}
+ if(!pool.length&&/(drikkeklar|i kveld|åpne|klar nå|drikk nå)/.test(t)){pool=rdy.slice();why=' blant det som er klart nå';}
+ if(!pool.length){pool=rdy.length?rdy:stock;why=why||' fra kjelleren';}
+ if(/(billig|budsjett|under 300)/.test(t)){const cheap=pool.filter(w=>w.price<300);if(cheap.length){pool=cheap;why=' under 300 kr';}else{const cheapAll=stock.filter(w=>w.price<300&&ready(w));if(cheapAll.length){pool=byRating(cheapAll);why=' under 300 kr';}}}
+ const seen=new Set(),picks=[];
+ for(const w of pool){if(!seen.has(w.id)){seen.add(w.id);picks.push(w);}if(picks.length>=2)break}
+ if(!picks.length)return {text:'Kjelleren ser tom ut akkurat nå. Legg til en vin under «Legg til» først.',ids:[]};
+ const lines=picks.map(w=>`• ${w.producer} ${w.name} ${w.year} – ${w.region}, hylle ${w.slot}, ${w.qty} flasker, ${w.rating||'–'}/100`);
+ return {text:`Her er mitt forslag${why}:\n${lines.join('\n')}`,ids:picks.map(w=>w.id)};
+}
+function addChat(text){
+ chat.push({role:'user',text});
+ const reply=sommelierReply(text);
+ chat.push({role:'ai',text:reply.text,ids:reply.ids});
+ render();
+ const log=$('#chatLog');if(log)log.scrollTop=log.scrollHeight;
+ const inp=$('#chatInput');if(inp)inp.focus();
+}
+function sommelierPage(){
+ const quick=['Hva passer til lam?','Anbefal noe til fisk','Hva er drikkeklart nå?','Har du noe med bobler?','Noe godt under 300 kr'];
+ const log=chat.length?chat.map(m=>`<div class="msg ${m.role==='user'?'user':'ai'}">${esc(m.text)}${m.ids&&m.ids.length?`<div class="chips">${m.ids.map(id=>{const w=byId(id);return w?`<button class="chip" data-wine="${w.id}">${esc(w.name)} ${w.year}</button>`:'';}).join('')}</div>`:''}</div>`).join('')
+ :`<div class="msg ai">God kveld! Jeg er din demosommelier. Spør meg hva som passer til middagen, eller hva du bør åpne i kveld. Svarene bygger på vinkjelleren din og en enkel lokal regelmodell – ikke ekte AI.</div>`;
+ return `<h1>Sommelier</h1><p class="sub">Demo av sommeliersamtalen for Château V2.</p>
+ <div class="chatBox">
+  <div class="chatLog" id="chatLog" aria-live="polite">${log}</div>
+  <div class="chatQuick">${quick.map(p=>`<button class="chip" data-prompt="${esc(p)}">${esc(p)}</button>`).join('')}</div>
+  <form class="chatForm" id="chatForm">
+   <input id="chatInput" type="text" autocomplete="off" aria-label="Spør sommelieren" placeholder="Hva passer til middagen?">
+   <button class="primary" type="submit" id="chatSend">Send</button>
+  </form>
+ </div>`;
+}
 function content(){
  if(page==='home')return dashboard();
- if(page==='ai')return `<div class="panel"><div class="eyebrow">Sommelier · eksempel</div><h1>Hva står på menyen?</h1><p>Velg en rett for å se et ferdig forslag fra demokjelleren.</p><div class="chips">${['Lam','Fisk','Biff'].map(f=>`<button class="chip" aria-pressed="${meal===f}" data-meal="${f}">${f}</button>`).join('')}</div><p>${{Lam:'Nebbiolo har tanniner som passer til fettet i lammet.',Fisk:'Frisk syre balanserer fisk med smørsaus.',Biff:'Moden Rioja passer til en grillet biff med stekeskorpe.'}[meal]}</p></div><div class="section"><h2>Fra din kjeller</h2></div>${cards(wines.filter(w=>w.food===meal&&ready(w)))}`;
+ if(page==='ai')return sommelierPage();
  if(page==='add')return addPage();
  if(page==='more'){
    const tabButtons=Object.entries(moreTabs).map(([id,label])=>`<button class="chip" aria-pressed="${moreTab===id}" data-more="${id}">${label}</button>`).join('');
    const typeTotals={'Rød':sum(wines.filter(w=>w.type==='Rød')),'Hvit':sum(wines.filter(w=>w.type==='Hvit')),'Musserende':sum(wines.filter(w=>w.type==='Musserende'))};
-   const rackSlots={A1:'Brut',A2:'Chablis',A4:'Riesling',B4:'Barolo',C3:'Rioja',D1:'Brunello'};
+   const rackSlots={};wines.forEach(w=>{const k=String(w.slot||'').toUpperCase();if(/^[A-D][1-6]$/.test(k)&&!(k in rackSlots))rackSlots[k]=w;});
+   const occupied=Object.keys(rackSlots).length;
+   const moveWine=rackMoveId!=null?byId(rackMoveId):null;
+   const picker=(rackPicking||rackMoveId!=null)?`<div class="chips" style="margin:6px 0 12px">${wines.map(w=>`<button class="chip" aria-pressed="${w.id===rackMoveId}" data-pick="${w.id}">${esc(w.name)} ${w.year}</button>`).join('')}</div>`:'';
+   const rackCells='ABCD'.split('').flatMap(row=>[1,2,3,4,5,6].map(col=>{const key=row+col,w=rackSlots[key];return `<button class="rackSlot ${w?'filled':'empty'} ${moveWine&&w&&w.id===moveWine.id?'selected':''}" data-rack="${key}" aria-label="${key}: ${w?esc(w.name):'ledig'}">${w?`<b>${key}</b><strong>${esc(w.name)}</strong><small>${esc(w.country)} · ${w.qty} fl.</small>`:`<b>${key}</b><small>Ledig</small>`}</button>`;})).join('');
+   const rackPanel=`<div class="panel"><div class="rackHead"><div><h2>Vinstativ</h2><p class="kv">${occupied} av 24 plasser i bruk · Vinskap 1 · 12 °C</p></div><button class="pill" data-rackmode>${rackPicking||rackMoveId!=null?'Avbryt flytting':'Flytt en vin'}</button></div>
+    ${rackMoveId!=null?`<p class="tag" role="status">Flytter ${esc(moveWine?moveWine.name:'vin')} – trykk på en plass i stativet. Opptatt plass bytter plass.</p>`:rackPicking?'<p class="tag" role="status">Velg vinen du vil flytte.</p>':''}
+    ${picker}
+    <div class="rack">${rackCells}</div>
+    <p class="rackHelp">Trykk på en vin for å åpne detaljene. Bruk «Flytt en vin», velg vin og trykk på ønsket plass – opptatte plasser bytter plass.</p></div>`;
    const body={
     stats:`<div class="split"><div class="panel"><h2>Samling nå</h2>${stats()}<p class="kv">Gjennomsnittspris: ${money(Math.round(wines.reduce((t,w)=>t+w.price*w.qty,0)/sum(wines)))}</p></div>
     <div class="panel"><h2>Fordeling per type</h2><div class="bars">${Object.entries(typeTotals).map(([name,total])=>`<div class="barRow"><span>${name}</span><div class="bar"><i style="width:${Math.round(total/sum(wines)*100)}%"></i></div><b>${total}</b></div>`).join('')}</div></div></div>`,
-    rack:`<div class="panel"><h2>Vinstativ</h2><p class="kv">Demo av plassering i skap A-D og kolonne 1-6.</p><div class="rack">${'ABCD'.split('').flatMap(row=>[1,2,3,4,5,6].map(col=>{const key=row+col;const label=rackSlots[key]||'Ledig';return `<div class="rackSlot"><b>${key}</b><span>${label}</span></div>`;})).join('')}</div></div>`,
+    rack:rackPanel,
     journal:`<div class="panel"><h2>Smaksdagbok</h2><div class="journal">${journal.map(e=>`<article class="entry"><div class="pair"><span class="tag">${e.date}</span><h3>${e.wine}</h3></div><p>${e.note}</p></article>`).join('')}</div></div>`,
     favorites:`<div class="section"><h2>Favoritter</h2></div>${cards(wines.filter(w=>favorites.has(w.id)))}`,
     settings:`<div class="panel"><h2>Innstillinger</h2><div class="journal">
@@ -558,6 +627,7 @@ function render(){
  <div class="actions"><button class="circle" id="mode" aria-label="Bytt mellom lys og mørk visning">${icon(activeMode()==='dark'?'sun':'moon')}</button><span class="avatar">M</span></div></header>
  <main>${content()}<div class="note">Château V2 showroom · Fiktive viner · Ingen tilkobling til databasen</div></main>`;
  if($('.search input'))$('.search input').value=query;
+ if(page==='ai'){const log=$('#chatLog');if(log)log.scrollTop=log.scrollHeight;}
  studio();
 }
 function show(w,notice=''){
@@ -629,6 +699,11 @@ document.addEventListener('click',event=>{
  if('rate'in d){const w=byId(detailWineId);w.rating=(+d.rate)*20;show(w);render();return}
  if('qty'in d){const w=byId(detailWineId);w.qty=Math.max(0,w.qty+(+d.qty));if(w.qty===0)w.status='Utsolgt';show(w);render();return}
  if('openb'in d){const w=byId(+d.openb);if(!w||w.qty<=0)return;w.qty-=1;if(w.qty===0)w.status='Utsolgt';journal.unshift({date:new Date().toLocaleDateString('nb-NO'),wine:w.name+' '+w.year,note:'Åpnet en flaske · '+(w.rating||0)+'/100'});render();show(w,'Åpnet en flaske. Loggført i smaksdagboken.');return}
+ if(button.id==='chatSend')return;
+ if('prompt'in d){addChat(d.prompt);return}
+ if('rackmode'in d){rackPicking=!rackPicking;rackMoveId=null;render();return}
+ if('pick'in d){const id=+d.pick;rackMoveId=rackMoveId===id?null:id;rackPicking=true;render();return}
+ if('rack'in d){const key=d.rack;if(rackMoveId!=null){const w=byId(rackMoveId);if(w){const current=String(w.slot||'').toUpperCase();const other=wines.find(x=>x.id!==w.id&&String(x.slot||'').toUpperCase()===key);if(other)other.slot=current;w.slot=key;}rackMoveId=null;rackPicking=false;render();return}const holder=wines.find(x=>String(x.slot||'').toUpperCase()===key);if(holder)show(holder);return}
  if('clearfoto'in d){addPhoto='';addAnalyzed=false;addError='';render();return}
  if('analyze'in d){if(!addPhoto)return;addAnalyzed=true;genType=['Rød','Hvit','Rosé','Musserende','Champagne','Dessert'][addPhoto.length%6];manualShape='';manualGlass='';manualCapsule='';render();return}
  if('saveadd'in d){saveAdd();return}
@@ -659,6 +734,12 @@ document.addEventListener('input',event=>{
  const el=event.target;
  if(el.type==='search'){query=el.value;$('#results').innerHTML=cards(matches());return}
  if(el.dataset&&el.dataset.field){addForm[el.dataset.field]=el.value;if(addError)addError=''}
+});
+document.addEventListener('submit',event=>{
+ if(event.target.id!=='chatForm')return;
+ event.preventDefault();
+ const inp=$('#chatInput');const text=(inp&&inp.value||'').trim();if(!text)return;
+ addChat(text);
 });
 document.addEventListener('change',event=>{
  const el=event.target;
