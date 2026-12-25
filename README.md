@@ -26,3 +26,11 @@ Selecting a wine opens a detail view with a generated-bottle / simulated origina
 toggle (zoom), tasting profile, drinking-window timeline, key facts, interactive rating
 and stock, "Åpne en flaske" consumption logging into Smaksdagbok, and similar wines.
 All state is in-memory demo data.
+
+### Add wine flow (showroom prototype)
+
+"Legg til" is a guided four-step flow: upload/choose a label photo (original kept
+unchanged), simulated demo analysis proposing a wine type, bottle shape/glass/capsule
+suggestions with manual overrides, live label-on-bottle preview, stock details, and
+saving to the in-memory cellar. Saved wines open in the details view with the uploaded
+label shown as the original photo.

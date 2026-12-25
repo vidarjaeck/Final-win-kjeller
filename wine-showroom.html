@@ -199,6 +199,20 @@ dialog .bottle{height:215px}
 .detailActions .primary[disabled]{opacity:.45;cursor:not-allowed}
 .divider{height:1px;background:var(--line);margin:2px 0}
 .detailBody .pair h3{font-size:20px}
+.srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.uploadBox{display:flex;align-items:center;gap:14px;padding:18px;border:1px dashed var(--accent);border-radius:var(--round);background:color-mix(in srgb,var(--accent) 7%,transparent);cursor:pointer}
+.uploadBox strong{display:block;font-size:15px}
+.uploadBox small{display:block}
+.uploadBox .icon{width:26px;height:26px;color:var(--accent)}
+.uploadRow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.uploadThumb{max-width:230px;max-height:160px;border-radius:10px;border:1px solid var(--line);object-fit:cover;display:block;background:var(--bg)}
+.fieldGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.field{display:grid;gap:5px}
+.field span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.field input{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:15px;width:100%}
+.field input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.labelPhoto .labelImg{max-width:100%;max-height:300px;border-radius:8px;box-shadow:0 14px 26px #3a24122e;transform:rotate(-1.5deg);transition:transform .2s}
+.labelPhoto.zoom .labelImg{transform:scale(1.4)}
 @container (min-width:1020px){
   #app:is(.B,.C){display:grid;grid-template-columns:215px 1fr}
   :is(.B,.C) header{flex-direction:column;align-items:stretch;justify-content:start;gap:40px;padding:34px 14px;border-right:1px solid var(--line);border-bottom:none}
@@ -294,6 +308,8 @@ dialog .bottle{height:215px}
 <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
 <symbol id="more" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></symbol>
 <linearGradient id="shine"><stop stop-color="#000" stop-opacity=".7"/><stop offset=".14" stop-color="#fff" stop-opacity=".08"/><stop offset=".23" stop-color="#fff" stop-opacity=".32"/><stop offset=".32" stop-color="#fff" stop-opacity=".05"/><stop offset=".75" stop-color="#000" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></linearGradient>
+<linearGradient id="labelShade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".22" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+<clipPath id="clipLabel"><rect x="16" y="108" width="48" height="64" rx="1.5"/></clipPath>
 </defs></svg>
 <div id="studio">
   <div class="studioTitle">Designstudio<small>Min Vinkjeller · Demo</small></div>
@@ -361,6 +377,9 @@ const shapePath={
 };
 let design='D',size='auto',page='home',moreTab='stats',filter='Alle',query='',meal='Lam',pick='',modes={};
 let genType='Rød',manualShape='',manualGlass='',manualCapsule='';
+let addForm={name:'',producer:'',year:'',grape:'',qty:'1',slot:'A5',price:''},addPhoto='',addAnalyzed=false,addError='';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const byId=id=>wines.find(w=>w.id===id);
 try{pick=localStorage.getItem('wineStudioChoice')||''}catch{console.warn('Lokalt designvalg er ikke tilgjengelig')}
 if(Object.hasOwn(styles,pick))design=pick;
 const money=n=>n.toLocaleString('nb-NO')+' kr';
@@ -409,13 +428,16 @@ function scene(){
 function bottle(w){
  const s=w.style||bottleStyle(w.type);
  const path=s.path||shapePath.Bordeaux;
+ const labelBlock=w.photo
+  ? `<image href="${esc(w.photo)}" x="16" y="108" width="48" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#clipLabel)"/><rect x="16" y="108" width="48" height="64" fill="url(#labelShade)" clip-path="url(#clipLabel)"/>`
+  : `<rect x="15" y="107" width="50" height="66" fill="#fcf2d6"/><rect x="18" y="110" width="44" height="60" fill="none" stroke="${s.foil}" stroke-width=".7"/>
+ <g fill="${s.foil}" font-family="Georgia" text-anchor="middle"><text x="40" y="125" font-size="7">${w.year||''}</text><text x="40" y="146" font-size="20">${esc((w.producer||w.name||'?')[0])}</text><text x="40" y="159" font-size="5.5">${esc(String(w.region||'').toUpperCase())}</text></g>`;
  return `<div class="art" style="--tint:${w.tint}"><svg class="bottle" viewBox="0 0 80 224" aria-hidden="true">
  <path d="${path}" fill="${s.glassFill}"/>
  <path d="M22 116h36v74H22z" fill="${s.wineFill}" opacity=".28"/>
  <rect x="31" y="9" width="18" height="45" rx="2" fill="${s.foil}"/><rect x="30" y="13" width="20" height="6" rx="1" fill="${s.foil}"/>
  <path d="M31 23h18M31 47h18" stroke="#e7c18e"/>
- <rect x="15" y="107" width="50" height="66" fill="#fcf2d6"/><rect x="18" y="110" width="44" height="60" fill="none" stroke="${w.foil}" stroke-width=".7"/>
- <g fill="${s.foil}" font-family="Georgia" text-anchor="middle"><text x="40" y="125" font-size="7">${w.year}</text><text x="40" y="146" font-size="20">${w.producer[0]}</text><text x="40" y="159" font-size="5.5">${w.region.toUpperCase()}</text></g>
+ ${labelBlock}
  <path d="${path}" fill="url(#shine)"/><path d="M20 196q20 5 40 0" stroke="#fff" opacity=".19" fill="none"/></svg></div>`;
 }
 function cards(list){
@@ -446,24 +468,67 @@ function dashboard(){
 function matches(){
  return wines.filter(w=>(filter==='Alle'||filter===w.type||filter===w.status||(filter==='Drikkeklare'&&ready(w)))&&query.toLowerCase().trim().split(/\s+/).every(term=>[w.name,w.producer,w.year,w.region,w.country,w.slot,w.grape].join(' ').toLowerCase().includes(term)));
 }
+const typeTint={'Rød':'#dcc2aa','Hvit':'#d0d9c9','Rosé':'#ecd2cd','Musserende':'#e4d7bb','Champagne':'#e7d5b4','Dessert':'#e7cba1'};
+function resetAdd(){
+ addForm={name:'',producer:'',year:'',grape:'',qty:'1',slot:'A5',price:''};
+ addPhoto='';addAnalyzed=false;addError='';genType='Rød';manualShape='';manualGlass='';manualCapsule='';
+}
+function saveAdd(){
+ const name=String(addForm.name||'').trim().replace(/[<>]/g,'');
+ if(!name){addError='Vinnavn kreves.';render();return}
+ const style=bottleStyle(genType);
+ const year=parseInt(addForm.year,10)||new Date().getFullYear();
+ const qty=Math.max(1,parseInt(addForm.qty,10)||1);
+ const price=Math.max(0,parseInt(String(addForm.price||'').replace(/[^0-9]/g,''),10)||0);
+ const id=wines.reduce((m,w)=>Math.max(m,w.id),-1)+1;
+ const w={id,name,producer:String(addForm.producer||'').trim().replace(/[<>]/g,'')||'Ukjent produsent',year,region:'Ukjent',country:'Ukjent',grape:String(addForm.grape||'').trim().replace(/[<>]/g,'')||'Ukjent',type:genType,qty,price,slot:(String(addForm.slot||'A5').trim().toUpperCase()||'A5').slice(0,4),status:'Klar',food:'Ikke vurdert',tint:typeTint[genType]||'#e9d8c6',foil:style.foil,style,photo:addPhoto,drinkFrom:year,drinkUntil:year+10,alcohol:13,body:3,acidity:3,tannin:3,sweetness:1,rating:0,notes:'Ingen smaksnotater ennå.'};
+ wines.unshift(w);
+ resetAdd();
+ page='cellar';filter='Alle';query='';
+ render();
+ show(w,'Lagt til i kjelleren.');
+}
+function addPage(){
+ const style=bottleStyle(genType);
+ const previewWine={name:addForm.name||'Din vin',producer:addForm.producer||'Produsent',year:addForm.year||new Date().getFullYear(),region:'Ukjent',country:'',type:genType,tint:typeTint[genType]||'#e9d8c6',foil:style.foil,style,photo:addPhoto};
+ const fld=(key,label,type='text',placeholder='')=>`<label class="field"><span>${label}</span><input data-field="${key}" type="${type}" value="${esc(addForm[key])}" placeholder="${placeholder}"></label>`;
+ return `<h1>Legg til vin</h1><p class="sub">Guidet registrering: etikettfoto → vintype → flaske → lager. Alt er demo og lagres bare i nettleserens minne.</p>
+ <div class="split">
+  <div class="panel">
+   <h2>1) Etikettfoto</h2>
+   <p class="kv" style="margin:6px 0 12px">Ta bilde av etiketten eller velg et bilde. Originalbildet beholdes uendret, og etiketten legges over på en generert flaske.</p>
+   <input type="file" id="labelFile" accept="image/*" class="srOnly">
+   ${addPhoto?`<div class="uploadRow"><img class="uploadThumb" src="${esc(addPhoto)}" alt="Valgt etikettfoto"><div style="display:grid;gap:8px"><label class="pill" for="labelFile" style="cursor:pointer">Bytt bilde</label><button class="pill" data-clearfoto>Fjern bilde</button></div></div>`
+   :`<label class="uploadBox" for="labelFile">${icon('add')}<span><strong>Ta bilde eller velg etikettfoto</strong><small>JPG, PNG eller WebP · originalbildet beholdes</small></span></label>`}
+   ${addPhoto&&!addAnalyzed?`<button class="pill" data-analyze style="margin-top:12px">Analyser etikett (demo)</button>`:''}
+   ${addAnalyzed?`<p class="tag" role="status">AI-forslag (demo): ${genType}. Juster gjerne.</p>`:''}
+   <h2 style="margin-top:22px">2) Vintype og detaljer</h2>
+   <div class="chips">${Object.keys(bottleDefaults).map(type=>`<button class="chip" aria-pressed="${genType===type}" data-type="${type}">${type}</button>`).join('')}</div>
+   <div class="fieldGrid">${fld('name','Vinnavn *','text','f.eks. Barolo Riserva')}${fld('producer','Produsent','text','f.eks. Casa Aurea')}${fld('year','Årgang','number','2022')}${fld('grape','Drue(r)','text','f.eks. Nebbiolo')}</div>
+  </div>
+  <div>
+   <div class="panel">
+    <h2>3) Flaske og etikett</h2>
+    <p class="kv" style="margin:6px 0 12px">Form, glass og kapsel foreslås ut fra vintypen. Du kan overstyre alt manuelt.</p>
+    <article class="card"><div class="open">${bottle(previewWine)}<div class="info"><span class="eyebrow">Forhåndsvisning</span><h3>${esc(previewWine.name)}</h3><span class="sub">${esc(previewWine.producer)} · ${esc(previewWine.year)}</span><span class="sub">Form: ${style.shape}</span><span class="sub">Glass: ${style.glass}</span><span class="sub">Kapsel: ${style.capsule}</span><span class="tag">${genType}</span></div></div></article>
+    <div class="chips" style="margin:14px 0 6px">${bottleChoices.shape.map(value=>`<button class="chip" aria-pressed="${style.shape===value}" data-shape="${value}">${value}</button>`).join('')}</div>
+    <div class="chips" style="margin:6px 0">${bottleChoices.glass.map(value=>`<button class="chip" aria-pressed="${style.glass===value}" data-glass="${value}">${value}</button>`).join('')}</div>
+    <div class="chips" style="margin:6px 0">${bottleChoices.capsule.map(value=>`<button class="chip" aria-pressed="${style.capsule===value}" data-capsule="${value}">${value}</button>`).join('')}</div>
+    <button class="pill" data-resetstyle>Nullstill til auto</button>
+   </div>
+   <div class="panel" style="margin-top:14px">
+    <h2>4) Lager</h2>
+    <div class="fieldGrid">${fld('qty','Antall','number')}${fld('slot','Hylle','text','A5')}${fld('price','Pris per flaske (kr)','number','499')}</div>
+    ${addError?`<p class="tag" role="alert">${esc(addError)}</p>`:''}
+    <button class="primary" data-saveadd style="margin-top:10px">${icon('check')}Legg til i kjelleren</button>
+   </div>
+  </div>
+ </div>`;
+}
 function content(){
  if(page==='home')return dashboard();
  if(page==='ai')return `<div class="panel"><div class="eyebrow">Sommelier · eksempel</div><h1>Hva står på menyen?</h1><p>Velg en rett for å se et ferdig forslag fra demokjelleren.</p><div class="chips">${['Lam','Fisk','Biff'].map(f=>`<button class="chip" aria-pressed="${meal===f}" data-meal="${f}">${f}</button>`).join('')}</div><p>${{Lam:'Nebbiolo har tanniner som passer til fettet i lammet.',Fisk:'Frisk syre balanserer fisk med smørsaus.',Biff:'Moden Rioja passer til en grillet biff med stekeskorpe.'}[meal]}</p></div><div class="section"><h2>Fra din kjeller</h2></div>${cards(wines.filter(w=>w.food===meal&&ready(w)))}`;
- if(page==='add'){
-   const style=bottleStyle(genType);
-   const previewWine={...wines[0],name:'Din etikett',producer:'Opplastet',year:2022,type:genType,tint:'#e9d8c6',foil:style.foil,style};
-   return `<h1>Legg til vin</h1><p class="sub">Generer en flaske med etiketten din. Originalbildet beholdes uendret.</p>
-   <div class="split">
-   <div class="panel"><h2>1) Velg vintype</h2><div class="chips">${Object.keys(bottleDefaults).map(type=>`<button class="chip" aria-pressed="${genType===type}" data-type="${type}">${type}</button>`).join('')}</div>
-   <h2>2) Automatisk forslag</h2><p class="kv">Basert på type foreslår vi form, glass og kapsel. Du kan overstyre alt manuelt.</p>
-   <div class="chips">${bottleChoices.shape.map(value=>`<button class="chip" aria-pressed="${style.shape===value}" data-shape="${value}">${value}</button>`).join('')}</div>
-   <div class="chips">${bottleChoices.glass.map(value=>`<button class="chip" aria-pressed="${style.glass===value}" data-glass="${value}">${value}</button>`).join('')}</div>
-   <div class="chips">${bottleChoices.capsule.map(value=>`<button class="chip" aria-pressed="${style.capsule===value}" data-capsule="${value}">${value}</button>`).join('')}</div>
-   <button class="pill" data-resetstyle>Nullstill til auto</button>
-   </div>
-   <div class="panel"><h2>3) Forhåndsvisning</h2><article class="card"><button class="open" data-wine="0">${bottle(previewWine)}<div class="info"><span class="eyebrow">Render · Château V2</span><h3>Etikett på flaske</h3><span class="sub">Form: ${style.shape}</span><span class="sub">Glass: ${style.glass}</span><span class="sub">Kapsel: ${style.capsule}</span><span class="tag">${genType}</span></div></button></article>
-   <p class="kv">Neste steg i appen: rett opp etikettfoto, behold originalen, og lagre begge visninger (original + rendret flaske).</p></div></div>`;
- }
+ if(page==='add')return addPage();
  if(page==='more'){
    const tabButtons=Object.entries(moreTabs).map(([id,label])=>`<button class="chip" aria-pressed="${moreTab===id}" data-more="${id}">${label}</button>`).join('');
    const typeTotals={'Rød':sum(wines.filter(w=>w.type==='Rød')),'Hvit':sum(wines.filter(w=>w.type==='Hvit')),'Musserende':sum(wines.filter(w=>w.type==='Musserende'))};
@@ -504,7 +569,9 @@ function show(w,notice=''){
  const lo=Math.min(from,nowY),hi=Math.max(until,nowY),span=Math.max(1,hi-lo);
  const stars=[1,2,3,4,5].map(n=>`<button class="${n<=Math.round((w.rating||0)/20)?'on':''}" data-rate="${n}" aria-label="${n} av 5 stjerner">★</button>`).join('');
  const profile=[['Fylde',w.body],['Syre',w.acidity],['Tannin',w.tannin],['Sødme',w.sweetness]].map(([k,v])=>`<div class="profileRow"><span>${k}</span><div class="bar"><i style="width:${Math.max(0,Math.min(100,(v||0)*20))}%"></i></div></div>`).join('');
- const labelView=`<button class="labelPhoto ${labelZoom?'zoom':''}" data-zoom aria-label="Forstørr eller tilbakestill etikettfoto"><span class="labelCard"><span>${w.year}</span><b>${w.producer.toUpperCase()}</b><span class="lname">${w.name.toUpperCase()}</span><span style="font-size:8px;font-style:normal">${w.region.toUpperCase()} · ${w.country.toUpperCase()}</span></span></button>`;
+ const labelView=w.photo
+  ?`<button class="labelPhoto ${labelZoom?'zoom':''}" data-zoom aria-label="Forstørr eller tilbakestill etikettfoto"><img class="labelImg" src="${esc(w.photo)}" alt="Original etikett: ${esc(w.producer)} ${esc(w.name)}"></button>`
+  :`<button class="labelPhoto ${labelZoom?'zoom':''}" data-zoom aria-label="Forstørr eller tilbakestill etikettfoto"><span class="labelCard"><span>${w.year}</span><b>${w.producer.toUpperCase()}</b><span class="lname">${w.name.toUpperCase()}</span><span style="font-size:8px;font-style:normal">${w.region.toUpperCase()} · ${w.country.toUpperCase()}</span></span></button>`;
  const similar=wines.filter(x=>x.id!==w.id&&x.qty>0&&(x.type===w.type||x.country===w.country)).slice(0,3);
  modal.innerHTML=`<button class="circle" aria-label="Lukk" data-close>${icon('close')}</button>
  <div class="wdetail" style="--tint:${w.tint}">
@@ -556,16 +623,19 @@ document.addEventListener('click',event=>{
    try{localStorage.setItem('wineStudioChoice',pick)}catch{studio();$('#caption').innerText='Valget gjelder bare til siden lukkes.';return}
    studio();return;
  }
- if('wine'in d){detailView='bottle';labelZoom=false;return show(wines[+d.wine])}
- if('view'in d){detailView=d.view;labelZoom=false;show(wines[detailWineId]);return}
- if('zoom'in d){labelZoom=!labelZoom;show(wines[detailWineId]);return}
- if('rate'in d){const w=wines[detailWineId];w.rating=(+d.rate)*20;show(w);render();return}
- if('qty'in d){const w=wines[detailWineId];w.qty=Math.max(0,w.qty+(+d.qty));if(w.qty===0)w.status='Utsolgt';show(w);render();return}
- if('openb'in d){const w=wines[+d.openb];if(w.qty<=0)return;w.qty-=1;if(w.qty===0)w.status='Utsolgt';journal.unshift({date:new Date().toLocaleDateString('nb-NO'),wine:w.name+' '+w.year,note:'Åpnet en flaske · '+(w.rating||0)+'/100'});render();show(w,'Åpnet en flaske. Loggført i smaksdagboken.');return}
+ if('wine'in d){detailView='bottle';labelZoom=false;const w=byId(+d.wine);return w&&show(w)}
+ if('view'in d){detailView=d.view;labelZoom=false;show(byId(detailWineId));return}
+ if('zoom'in d){labelZoom=!labelZoom;show(byId(detailWineId));return}
+ if('rate'in d){const w=byId(detailWineId);w.rating=(+d.rate)*20;show(w);render();return}
+ if('qty'in d){const w=byId(detailWineId);w.qty=Math.max(0,w.qty+(+d.qty));if(w.qty===0)w.status='Utsolgt';show(w);render();return}
+ if('openb'in d){const w=byId(+d.openb);if(!w||w.qty<=0)return;w.qty-=1;if(w.qty===0)w.status='Utsolgt';journal.unshift({date:new Date().toLocaleDateString('nb-NO'),wine:w.name+' '+w.year,note:'Åpnet en flaske · '+(w.rating||0)+'/100'});render();show(w,'Åpnet en flaske. Loggført i smaksdagboken.');return}
+ if('clearfoto'in d){addPhoto='';addAnalyzed=false;addError='';render();return}
+ if('analyze'in d){if(!addPhoto)return;addAnalyzed=true;genType=['Rød','Hvit','Rosé','Musserende','Champagne','Dessert'][addPhoto.length%6];manualShape='';manualGlass='';manualCapsule='';render();return}
+ if('saveadd'in d){saveAdd();return}
  if('fav'in d){
    const id=+d.fav;
    if(favorites.has(id))favorites.delete(id);else favorites.add(id);
-   if(modal.open)show(wines[id]);
+   if(modal.open){const w=byId(id);if(w)show(w)}
  }else if(d.design)design=d.design;
  else if(d.size){size=d.size;$('#stage').scrollLeft=0}
  else if(button.id==='mode')modes[design]=activeMode()==='dark'?'light':'dark';
@@ -586,7 +656,19 @@ document.addEventListener('click',event=>{
  render();
 });
 document.addEventListener('input',event=>{
- if(event.target.type==='search'){query=event.target.value;$('#results').innerHTML=cards(matches())}
+ const el=event.target;
+ if(el.type==='search'){query=el.value;$('#results').innerHTML=cards(matches());return}
+ if(el.dataset&&el.dataset.field){addForm[el.dataset.field]=el.value;if(addError)addError=''}
+});
+document.addEventListener('change',event=>{
+ const el=event.target;
+ if(!el||el.id!=='labelFile')return;
+ const file=el.files&&el.files[0];if(!file)return;
+ if(file.type&&!file.type.startsWith('image/')){addError='Velg en bildefil.';render();return}
+ const reader=new FileReader();
+ reader.onload=()=>{const r=String(reader.result||'');if(!r.startsWith('data:image/')){addError='Kunne ikke lese bildet.';render();return}addPhoto=r;addAnalyzed=false;addError='';render()};
+ reader.onerror=()=>{addError='Kunne ikke lese bildet.';render()};
+ reader.readAsDataURL(file);
 });
 render();
 </script>
