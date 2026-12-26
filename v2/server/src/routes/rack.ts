@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import type { Db } from '../db';
+import type { Db } from '../db.js';
 
 const DEFAULT_RACK = { name: 'Vinskap 1', rows: 4, cols: 6 };
 const MIN_SIZE = 1;

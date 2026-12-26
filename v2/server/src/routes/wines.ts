@@ -1,5 +1,5 @@
 import { Router, type Request, type Response } from 'express';
-import type { Db } from '../db';
+import type { Db } from '../db.js';
 
 interface WineRow {
   id: number;

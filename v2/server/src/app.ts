@@ -1,13 +1,13 @@
 import express, { type Express } from 'express';
-import type { Db } from './db';
-import { requireUser } from './auth';
-import { authRoutes } from './routes/auth';
-import { wineRoutes } from './routes/wines';
-import { journalRoutes } from './routes/journal';
-import { chatRoutes } from './routes/chat';
-import { settingsRoutes } from './routes/settings';
-import { demoRoutes } from './routes/demo';
-import { rackRoutes } from './routes/rack';
+import type { Db } from './db.js';
+import { requireUser } from './auth.js';
+import { authRoutes } from './routes/auth.js';
+import { wineRoutes } from './routes/wines.js';
+import { journalRoutes } from './routes/journal.js';
+import { chatRoutes } from './routes/chat.js';
+import { settingsRoutes } from './routes/settings.js';
+import { demoRoutes } from './routes/demo.js';
+import { rackRoutes } from './routes/rack.js';
 
 export interface AppOptions {
   isProduction?: boolean;

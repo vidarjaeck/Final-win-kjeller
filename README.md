@@ -144,6 +144,29 @@ Installability requires HTTPS in production (localhost is allowed for testing).
 GitHub Pages can host only static files, so the API + SQLite must run on a server,
 VPS or home machine; GitHub stays the source repository.
 
+### Docker + HTTPS deployment
+
+A complete deployment package is in [`v2/deploy/README.md`](./v2/deploy/README.md):
+
+- `v2/Dockerfile` – multi-stage build: PWA frontend + compiled Node API in one small image
+- `v2/docker-compose.yml` – `app`, `caddy` (automatic Let's Encrypt HTTPS) and
+  `backup` (consistent SQLite snapshot every 24 h, 14-day retention)
+- `v2/deploy/Caddyfile` – reverse proxy, security headers, no-cache for the service worker
+- `v2/.env.example` – copy to `.env` and set `DOMAIN`
+
+On any Linux VPS with Docker and ports 80/443 open:
+
+```bash
+git clone https://github.com/vidarjaeck/Final-win-kjeller.git
+cd Final-win-kjeller && git checkout design/chateau-v2
+cd v2 && cp .env.example .env     # set DOMAIN (DNS must point to the server)
+docker compose up -d --build
+```
+
+Data lives in the `wine-data` Docker volume; backups in `wine-backups`.
+Tested locally: `docker compose up -d` serves the app over HTTPS via Caddy on
+`https://localhost` with a healthy app container and working backups.
+
 Still demo: label "analysis" cycles deterministic wine types, and the sommelier
 uses a local rule-based reply. Real label processing and AI come in later steps.
 The SQLite schema is simple and can be ported to PostgreSQL for deployment.

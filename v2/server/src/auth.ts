@@ -1,6 +1,6 @@
 import { randomBytes, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
 import type { Request, Response } from 'express';
-import type { Db } from './db';
+import type { Db } from './db.js';
 
 export const SESSION_COOKIE = 'wine_session';
 const SESSION_DAYS = 30;

@@ -2,8 +2,8 @@ import express from 'express';
 import { existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { openDb } from './db';
-import { createApp } from './app';
+import { openDb } from './db.js';
+import { createApp } from './app.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT || 8787);

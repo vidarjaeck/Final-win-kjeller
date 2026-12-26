@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import type { Db } from '../db';
+import type { Db } from '../db.js';
 import {
   clearSessionCookie,
   createSession,
@@ -10,7 +10,7 @@ import {
   setSessionCookie,
   verifyPassword,
   type UserRow,
-} from '../auth';
+} from '../auth.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

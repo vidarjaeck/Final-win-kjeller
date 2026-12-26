@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import type { Db } from '../db';
+import type { Db } from '../db.js';
 
 // Same demo content as the showroom, used to try the app with an empty account.
 const DEMO_WINES = [
